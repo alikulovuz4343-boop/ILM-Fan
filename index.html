@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ILM FAN</title>
+<link rel="icon" type="image/png" href="file_000000004be88210a11544b9fb20778c.png">
+<link rel="apple-touch-icon" href="file_000000004be88210a11544b9fb20778c.png">
+<style>
+  * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, sans-serif; margin: 0; padding: 0; }
+  body { background: radial-gradient(circle at top, #121836, #070a19); color: #fff; min-height: 100vh; display: flex; justify-content: center; }
+  .app { width: 100%; max-width: 440px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; }
+  .lang-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
+  .lang-btn { padding: 7px 4px; border-radius: 10px; border: 1px solid rgba(255,215,0,0.3); background: rgba(255,255,255,0.06); color: #cbd5e1; font-size: 11px; font-weight: 700; cursor: pointer; }
+  .lang-btn.active { background: #ffd700; color: #090d1f; border-color: #ffd700; }
+  .header { background: rgba(255,255,255,0.06); padding: 12px 14px; border-radius: 16px; border: 1px solid rgba(255,215,0,0.3); margin-bottom: 12px; }
+  .header-top { display: flex; align-items: center; justify-content: space-between; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand img { width: 46px; height: 46px; border-radius: 12px; object-fit: cover; border: 1px solid gold; background: #1c244b; }
+  .brand h1 { font-size: 19px; font-weight: 800; color: #ffd700; letter-spacing: 1px; }
+  .wallet-badge { background: rgba(16, 185, 129, 0.15); border: 1px solid #10b981; color: #4ade80; padding: 5px 10px; border-radius: 10px; font-size: 13px; font-weight: 700; }
+  .user-bar { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.1); font-size: 13px; }
+  .user-score-tag { background: #ffd700; color: #090d1f; font-weight: 800; padding: 3px 10px; border-radius: 8px; font-size: 13px; }
+  .card { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 18px; padding: 18px; margin-bottom: 12px; backdrop-filter: blur(10px); }
+  h2 { font-size: 18px; margin-bottom: 10px; color: #ffd700; text-align: center; }
+  input, select { width: 100%; padding: 12px; margin-bottom: 10px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.2); background: #0d132d; color: #fff; font-size: 14px; }
+  input::placeholder { color: #8b95b5; }
+  .phone-group { display: flex; align-items: center; background: #0d132d; border: 1px solid rgba(255,255,255,0.2); border-radius: 12px; margin-bottom: 10px; overflow: hidden; }
+  .phone-prefix { padding: 12px 10px 12px 14px; color: #ffd700; font-weight: 800; font-size: 15px; background: rgba(255,215,0,0.08); border-right: 1px solid rgba(255,255,255,0.15); user-select: none; }
+  .phone-group input { border: none; margin-bottom: 0; border-radius: 0; padding-left: 10px; font-size: 15px; letter-spacing: 1px; }
+  .phone-group input:focus { outline: none; }
+  .btn { width: 100%; padding: 14px; border: none; border-radius: 14px; font-size: 15px; font-weight: 700; cursor: pointer; transition: 0.2s; margin-top: 6px; }
+  .btn-gold { background: linear-gradient(135deg, #f59e0b, #fbbf24); color: #090d1f; box-shadow: 0 4px 15px rgba(245,158,11,0.35); }
+  .btn-green { background: linear-gradient(135deg, #10b981, #34d399); color: #052e16; }
+  .btn-blue { background: linear-gradient(135deg, #2563eb, #3b82f6); color: #fff; }
+  .btn-outline { background: transparent; border: 1px solid #ffd700; color: #ffd700; }
+  .hidden { display: none !important; }
+  .timer-box { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 24px; font-weight: 900; color: #ff4d4d; margin-bottom: 10px; }
+  .hourglass { display: inline-block; animation: spin 2s infinite ease-in-out; }
+  @keyframes spin { 0% { transform: rotate(0deg); } 50% { transform: rotate(180deg); } 100% { transform: rotate(180deg); } }
+  .q-text { font-size: 16px; font-weight: 600; text-align: center; margin-bottom: 14px; line-height: 1.4; }
+  .opt-btn { width: 100%; padding: 11px 14px; margin-bottom: 8px; border-radius: 12px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); color: #fff; font-size: 14px; text-align: left; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+  .correct { background: #15803d !important; border-color: #4ade80 !important; }
+  .wrong { background: #b91c1c !important; border-color: #f87171 !important; }
+  .feedback-overlay { text-align: center; padding: 10px; margin-top: 6px; border-radius: 12px; font-weight: 800; font-size: 16px; }
+  .fb-ok { background: rgba(22, 163, 74, 0.25); color: #4ade80; border: 1px solid #4ade80; }
+  .fb-err { background: rgba(220, 38, 38, 0.25); color: #f87171; border: 1px solid #f87171; }
+  .prize-card { border: 2px dashed #ffd700; border-radius: 16px; background: rgba(255,215,0,0.08); padding: 14px; margin: 12px 0; }
+  .prize-item { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,0.1); font-size: 13px; }
+  .prize-item:last-child { border-bottom: none; }
+  .nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+  .nav button { padding: 11px 6px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.15); background: rgba(255,255,255,0.05); color: #cbd5e1; font-size: 12px; font-weight: 600; }
+  .nav button.active { background: #ffd700; color: #090d1f; border-color: #ffd700; }
+  .winner-row { background: rgba(255,255,255,0.04); padding: 10px; border-radius: 12px; margin-bottom: 8px; border-left: 3px solid #ffd700; font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div>
+    <div class="lang-bar">
+      <button class="lang-btn active" onclick="setLang('uz_cyrl', this)">Ўзбекча</button>
+      <button class="lang-btn" onclick="setLang('uz_latn', this)">O'zbekcha</button>
+      <button class="lang-btn" onclick="setLang('ru', this)">Русский</button>
+      <button class="lang-btn" onclick="setLang('en', this)">English</button>
+    </div>
+
+    <div class="header">
+      <div class="header-top">
+        <div class="brand">
+          <img src="file_000000004be88210a11544b9fb20778c.png" alt="ILM FAN">
+          <div>
+            <h1>ILM FAN</h1>
+            <span style="font-size:11px; color:#94a3b8;" id="locationSubtitle">Республика билим беллашуви</span>
+          </div>
+        </div>
+        <div class="wallet-badge hidden" id="headerWallet">0 сўм</div>
+      </div>
+      <div class="user-bar hidden" id="userInfoBar">
+        <span id="headerFullName" style="font-weight:600; color:#e2e8f0;">Исм Фамилия</span>
+        <span class="user-score-tag" id="headerScore">0 балл</span>
+      </div>
+    </div>
+
+    <div id="screen-register" class="card">
+      <h2 id="t_regTitle">Рўйхатдан ўтиш</h2>
+      <p id="t_regDesc" style="font-size:12px; color:#94a3b8; text-align:center; margin-bottom:12px;">Тўлиқ маълумот киритинг — ғолиблар вилоят ва туман бўйича аниқланади</p>
+      <input type="text" id="regName" placeholder="Исмингиз ва фамилиянгиз" required>
+      <div class="phone-group">
+        <span class="phone-prefix">+998</span>
+        <input type="tel" id="regPhone" maxlength="9" inputmode="numeric" placeholder="90 123 45 67" oninput="this.value=this.value.replace(/[^0-9]/g,'')" required>
+      </div>
+      <select id="regRegion" onchange="populateDistricts()"></select>
+      <select id="regDistrict"></select>
+      <button class="btn btn-gold" id="t_regBtn" onclick="registerUser()">Бошлаш</button>
+    </div>
+
+    <div id="screen-home" class="card hidden">
+      <div id="freeTrialBox">
+        <h2 id="t_trialTitle">Синов босқичи</h2>
+        <p id="t_trialDesc" style="font-size:14px; text-align:center; color:#cbd5e1; margin-bottom:14px;">Ўйин қоидалари билан танишиш учун <b>3 та осон саволга</b> жавоб беринг!</p>
+        <button class="btn btn-green" id="t_trialBtn" onclick="startQuiz('free')">⏳ 3 та осон саволни бошлаш</button>
+      </div>
+      <div id="paidGameBox" class="hidden">
+        <h2 id="t_prizeTitle">🏆 Ҳафталик Ютуқлар Очилди!</h2>
+        <div class="prize-card">
+          <div style="text-align:center; font-size:28px; margin-bottom:4px;">🎁✨</div>
+          <p id="t_prizeDesc" style="font-size:12px; text-align:center; color:#ffd700; margin-bottom:8px;">Ҳар якшанба соат 20:00 да ҳар бир вилоятдан <b>энг юқори балл ва тезкор миллисекунд</b> тўплаган 3 киши тақдирланади:</p>
+          <div class="prize-item"><span id="t_p1">🥇 <b>1-ўрин</b></span><span style="color:#4ade80; font-weight:700;">50%</span></div>
+          <div class="prize-item"><span id="t_p2">🥈 <b>2-ўрин</b></span><span style="color:#4ade80; font-weight:700;">30%</span></div>
+          <div class="prize-item"><span id="t_p3">🥉 <b>3-ўрин</b></span><span style="color:#4ade80; font-weight:700;">20%</span></div>
+        </div>
+        <div style="text-align:center; font-size:13px; color:#cbd5e1; margin-bottom:10px;">
+          <span id="t_limLbl">Бугунги лимит:</span> <b id="dailyLimitText" style="color:#ffd700;">0 / 10</b><br>
+          <span id="t_feeLbl">Кунлик иштирок тўлови:</span> <b style="color:#4ade80;">500 сўм</b>
+        </div>
+        <button class="btn btn-gold" id="playPaidBtn" onclick="startQuiz('paid')">🔥 Бугунги 10 та саволни бошлаш (500 сўм)</button>
+      </div>
+    </div>
+
+    <div id="screen-quiz" class="card hidden">
+      <div style="display:flex; justify-content:space-between; font-size:12px; color:#94a3b8; margin-bottom:6px;">
+        <span id="qCounter">1 / 3</span>
+        <span id="msLiveDisplay" style="color:#38bdf8; font-family:monospace;">0.000 s</span>
+      </div>
+      <div class="timer-box"><span class="hourglass">⏳</span><span id="timerSec">10</span> <span id="t_sec" style="font-size:14px;">сония</span></div>
+      <div class="q-text" id="questionText">...</div>
+      <div id="optionsContainer"></div>
+      <div id="feedbackBox" class="feedback-overlay hidden"></div>
+    </div>
+
+    <div id="screen-wallet" class="card hidden">
+      <h2 id="t_walTitle">Илова Кошелёги</h2>
+      <div style="text-align:center; padding:16px; background:rgba(0,0,0,0.35); border-radius:14px; margin-bottom:14px;">
+        <span id="t_walBalLbl" style="font-size:12px; color:#94a3b8;">Сизнинг балансингиз:</span>
+        <div style="font-size:28px; font-weight:800; color:#4ade80; margin-top:4px;" id="walletBig">0 сўм</div>
+      </div>
+      <p id="t_walTopLbl" style="font-size:13px; color:#cbd5e1; margin-bottom:8px;">Ҳисобни тўлдириш (Click / Payme):</p>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;">
+        <button class="btn btn-blue" onclick="topUp(500)">+ 500 сўм</button>
+        <button class="btn btn-blue" onclick="topUp(3500)">+ 3 500 сўм</button>
+      </div>
+      <button class="btn btn-outline" id="t_walOutBtn" onclick="withdrawMoney()">💳 Ютуқни картага ечиб олиш</button>
+    </div>
+
+    <div id="screen-winners" class="card hidden">
+      <h2 id="t_winTitle">🏆 Якшанба 20:00 — Вилоят ғолиблари</h2>
+      <p id="t_winDesc" style="font-size:12px; color:#94a3b8; text-align:center; margin-bottom:12px;">Ҳар бир вилоятдан энг кўп балл ва энг тез миллисекунд қайд этган 3 нафар ғолиб</p>
+      <div id="leaderboardList"></div>
+    </div>
+  </div>
+
+  <div class="nav hidden" id="bottomNav">
+    <button class="active" id="t_navGame" onclick="switchTab('home', this)">⏳ Ўйин</button>
+    <button id="t_navWal" onclick="switchTab('wallet', this)">💰 Кошелёк</button>
+    <button id="t_navWin" onclick="switchTab('winners', this)">🏆 Ғолиблар</button>
+  </div>
+</div>
+
+<script>
+  const regionsData = {
+    "Қорақалпоғистон Республикаси": ["Нукус шаҳри","Амударё тумани","Беруний тумани","Бўзатов тумани","Қонликўл тумани","Қораўзак тумани","Кегейли тумани","Қўнғирот тумани","Мўйноқ тумани","Нукус тумани","Тахиатош тумани","Тахтакўпир тумани","Тўрткўл тумани","Хўжайли тумани","Чимбой тумани","Шуманай тумани","Элликқалъа тумани"],
+    "Андижон вилояти": ["Андижон шаҳри","Хонобод шаҳри","Андижон тумани","Асака тумани","Балиқчи тумани","Бўстон тумани","Булоқбоши тумани","Избоскан тумани","Жалақудуқ тумани","Хўжаобод тумани","Қўрғонтепа тумани","Марҳамат тумани","Олтинкўл тумани","Пахтаобод тумани","Шаҳрихон тумани","Улуғнор тумани"],
+    "Бухоро вилояти": ["Бухоро шаҳри","Когон шаҳри","Олот тумани","Бухоро тумани","Ғиждувон тумани","Жондор тумани","Когон тумани","Қоракўл тумани","Қоровулбозор тумани","Пешку тумани","Ромитан тумани","Шофиркон тумани","Вобкент тумани"],
+    "Жиззах вилояти": ["Жиззах шаҳри","Арнасой тумани","Бахмал тумани","Дўстлик тумани","Фориш тумани","Ғаллаорол тумани","Шароф Рашидов тумани","Мирзачўл тумани","Пахтакор тумани","Янгиобод тумани","Зомин тумани","Зафаробод тумани","Зарбдор тумани"],
+    "Қашқадарё вилояти": ["Қарши шаҳри","Шаҳрисабз шаҳри","Чироқчи тумани","Деҳқонобод тумани","Ғузор тумани","Қамаши тумани","Қарши тумани","Косон тумани","Касби тумани","Китоб тумани","Кўкдала тумани","Миришкор тумани","Муборак тумани","Нишон тумани","Шаҳрисабз тумани","Яккабоғ тумани"],
+    "Навоий вилояти": ["Навоий шаҳри","Зарафшон шаҳри","Ғозғон шаҳри","Конимех тумани","Қизилтепа тумани","Хатирчи тумани","Навбаҳор тумани","Кармана тумани","Нурота тумани","Томди тумани","Учқудуқ тумани"],
+    "Наманган вилояти": ["Наманган шаҳри","Давлатобод тумани","Янги Наманган тумани","Чортоқ тумани","Чуст тумани","Косонсой тумани","Мингбулоқ тумани","Наманган тумани","Норин тумани","Поп тумани","Тўрақўрғон тумани","Учқўрғон тумани","Уйчи тумани","Янгиқўрғон тумани"],
+    "Самарқанд вилояти": ["Самарқанд шаҳри","Каттақўрғон шаҳри","Булунғур тумани","Иштихон тумани","Жомбой тумани","Каттақўрғон тумани","Қўшработ тумани","Нарпай тумани","Нуробод тумани","Оқдарё тумани","Пахтачи тумани","Пайариқ тумани","Пастдарғом тумани","Самарқанд тумани","Тойлоқ тумани","Ургут тумани"],
+    "Сирдарё вилояти": ["Гулистон шаҳри","Ширин шаҳри","Янгиер шаҳри","Оқолтин тумани","Боёвут тумани","Гулистон тумани","Ховос тумани","Мирзаобод тумани","Сардоба тумани","Сайхунобод тумани","Сирдарё тумани"],
+    "Сурхондарё вилояти": ["Термиз шаҳри","Олтинсой тумани","Ангор тумани","Бандихон тумани","Бойсун тумани","Денов тумани","Жарқўрғон тумани","Қизириқ тумани","Қумқўрғон тумани","Музработ тумани","Сариосиё тумани","Шеробод тумани","Шўрчи тумани","Термиз тумани","Узун тумани"],
+    "Тошкент вилояти": ["Нурафшон шаҳри","Олмалиқ шаҳри","Ангрен шаҳри","Бекобод шаҳри","Чирчиқ шаҳри","Оҳангарон шаҳри","Янгийўл шаҳри","Оққўрғон тумани","Оҳангарон тумани","Бекобод тумани","Бўстонлиқ тумани","Бўка тумани","Чиноз тумани","Қибрай тумани","Паркент тумани","Пискент тумани","Қуйи Чирчиқ тумани","Ўрта Чирчиқ тумани","Янгийўл тумани","Юқори Чирчиқ тумани","Зангиота тумани","Тошкент тумани"],
+    "Фарғона вилояти": ["Фарғона шаҳри","Қўқон шаҳри","Марғилон шаҳри","Қувасой шаҳри","Олтиариқ тумани","Бағдод тумани","Бешариқ тумани","Бувайда тумани","Данғара тумани","Фарғона тумани","Фурқат тумани","Қўштепа тумани","Қува тумани","Риштон тумани","Сўх тумани","Тошлоқ тумани","Учкўприк тумани","Ўзбекистон тумани","Ёзёвон тумани"],
+    "Хоразм вилояти": ["Урганч шаҳри","Хива шаҳри","Боғот тумани","Гурлан тумани","Хонқа тумани","Ҳазорасп тумани","Хива тумани","Қўшкўпир тумани","Шовот тумани","Тупроққалъа тумани","Урганч тумани","Янгиариқ тумани","Янгибозор тумани"],
+    "Тошкент шаҳри": ["Олмазор тумани","Бектемир тумани","Миробод тумани","Мирзо Улуғбек тумани","Сергели тумани","Шайхонтоҳур тумани","Учтепа тумани","Яккасарой тумани","Яшнобод тумани","Юнусобод тумани","Чилонзор тумани","Янгиҳаёт тумани"]
+  };
+
+  let currentLang = localStorage.getItem('ilmFanLang') || 'uz_cyrl';
+  let user = JSON.parse(localStorage.getItem('ilmFanUserV4')) || null;
+  let timerInterval = null, msInterval = null, timeLeft = 10, currentQuestions = [], qIndex = 0, quizMode = 'free', questionStartTime = 0;
+
+  const dict = {
+    uz_cyrl: {
+      sub: "Республика билим беллашуви", regTitle: "Рўйхатдан ўтиш", regDesc: "Тўлиқ маълумот киритинг — ғолиблар вилоят ва туман бўйича аниқланади",
+      phName: "Исмингиз ва фамилиянгиз", selReg: "Вилоятингизни танланг", selDist: "Туманингизни танланг",
+      regBtn: "Бошлаш", trialTitle: "Синов босқичи", trialDesc: "Ўйин қоидалари билан танишиш учун <b>3 та осон саволга</b> жавоб беринг!",
+      trialBtn: "⏳ 3 та осон саволни бошлаш", prizeTitle: "🏆 Ҳафталик Ютуқлар Очилди!",
+      prizeDesc: "Ҳар якшанба соат 20:00 да ҳар бир вилоятдан <b>энг юқори балл ва тезкор миллисекунд</b> тўплаган 3 киши тақдирланади:",
+      p1: "🥇 <b>1-ўрин</b>", p2: "🥈 <b>2-ўрин</b>", p3: "🥉 <b>3-ўрин</b>",
+      limLbl: "Бугунги лимит:", feeLbl: "Кунлик иштирок тўлови:", playBtn: "🔥 Бугунги 10 та саволни бошлаш (500 сўм)", doneBtn: "✅ Бугунги 10 та савол тугади",
+      sec: "сония", okMsg: "✔ Тўғри! +10 балл", errMsg: "✖ Нотўғри!", timeMsg: "✖ Вақт тугади!",
+      walTitle: "Илова Кошелёги", walBalLbl: "Сизнинг балансингиз:", walTopLbl: "Ҳисобни тўлдириш (Click / Payme):",
+      walOutBtn: "💳 Ютуқни картага ечиб олиш", winTitle: "🏆 Якшанба 20:00 — Вилоят ғолиблари",
+      winDesc: "Ҳар бир вилоятдан энг кўп балл ва энг тез миллисекунд қайд этган 3 нафар ғолиб",
+      navGame: "⏳ Ўйин", navWal: "💰 Кошелёк", navWin: "🏆 Ғолиблар", ball: "балл", sum: "сўм",
+      fillErr: "Илтимос, исм-фамилия, 9 талик телефон рақам, вилоят ва туманни танланг!"
+    },
+    uz_latn: {
+      sub: "Respublika bilim bellashuvi", regTitle: "Ro'yxatdan o'tish", regDesc: "To'liq ma'lumot kiriting — g'oliblar viloyat va tuman bo'yicha aniqlanadi",
+      phName: "Ismingiz va familiyangiz", selReg: "Viloyatingizni tanlang", selDist: "Tumaningizni tanlang",
+      regBtn: "Boshlash", trialTitle: "Sinov bosqichi", trialDesc: "O'yin qoidalari bilan tanishish uchun <b>3 ta oson savolga</b> javob bering!",
+      trialBtn: "⏳ 3 ta oson savolni boshlash", prizeTitle: "🏆 Haftalik Yutuqlar Ochildi!",
+      prizeDesc: "Har yakshanba soat 20:00 da har bir viloyatdan <b>eng yuqori ball va tezkor millisekund</b> to'plagan 3 kishi taqdirlanadi:",
+      p1: "🥇 <b>1-o'rin</b>", p2: "🥈 <b>2-o'rin</b>", p3: "🥉 <b>3-o'rin</b>",
+      limLbl: "Bugungi limit:", feeLbl: "Kunlik ishtirok to'lovi:", playBtn: "🔥 Bugungi 10 ta savolni boshlash (500 so'm)", doneBtn: "✅ Bugungi 10 ta savol tugadi",
+      sec: "soniya", okMsg: "✔ To'g'ri! +10 ball", errMsg: "✖ Noto'g'ri!", timeMsg: "✖ Vaqt tugadi!",
+      walTitle: "Ilova Koshelyogi", walBalLbl: "Sizning balansingiz:", walTopLbl: "Hisobni to'ldirish (Click / Payme):",
+      walOutBtn: "💳 Yutuqni kartaga yechib olish", winTitle: "🏆 Yakshanba 20:00 — Viloyat g'oliblari",
+      winDesc: "Har bir viloyatdan eng ko'p ball va eng tez millisekund qayd etgan 3 nafar g'olib",
+      navGame: "⏳ O'yin", navWal: "💰 Koshelyok", navWin: "🏆 G'oliblar", ball: "ball", sum: "so'm",
+      fillErr: "Iltimos, ism-familiya, 9 talik telefon raqam, viloyat va tumanni tanlang!"
+    },
+    ru: {
+      sub: "Республиканская олимпиада знаний", regTitle: "Регистрация", regDesc: "Выберите область и район из списка",
+      phName: "Ваше имя и фамилия", selReg: "Выберите область", selDist: "Выберите район",
+      regBtn: "Начать", trialTitle: "Пробный этап", trialDesc: "Ответьте на <b>3 легких вопроса</b>!",
+      trialBtn: "⏳ Начать 3 легких вопроса", prizeTitle: "🏆 Еженедельные призы открыты!",
+      prizeDesc: "Каждое воскресенье в 20:00 награждаются 3 участника из каждой области:",
+      p1: "🥇 <b>1-место</b>", p2: "🥈 <b>2-место</b>", p3: "🥉 <b>3-место</b>",
+      limLbl: "Лимит на сегодня:", feeLbl: "Ежедневный взнос:", playBtn: "🔥 Начать 10 вопросов дня (500 сум)", doneBtn: "✅ На сегодня завершено",
+      sec: "сек", okMsg: "✔ Верно! +10 баллов", errMsg: "✖ Неверно!", timeMsg: "✖ Время вышло!",
+      walTitle: "Кошелёк", walBalLbl: "Ваш баланс:"
