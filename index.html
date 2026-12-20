@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>ILM FAN</title>
+<link rel="icon" type="image/png" href="file_000000004be88210a11544b9fb20778c.png">
+<link rel="apple-touch-icon" href="file_000000004be88210a11544b9fb20778c.png">
+<style>
+*{box-sizing:border-box;font-family:sans-serif;margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,select{-webkit-user-select:text;user-select:text}
+body{background:#070a19;color:#fff;min-height:100vh;display:flex;justify-content:center}
+.app{width:100%;max-width:440px;padding:12px;display:flex;flex-direction:column;justify-content:space-between}
+.lang-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:8px}
+.lang-btn{padding:6px;border-radius:8px;border:1px solid #ffd70055;background:#ffffff10;color:#cbd5e1;font-size:11px;font-weight:700;cursor:pointer}
+.lang-btn.active{background:#ffd700;color:#090d1f}
+.header{background:#ffffff10;padding:10px 12px;border-radius:14px;border:1px solid #ffd70055;margin-bottom:10px}
+.header-top{display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:10px;cursor:pointer}
+.brand img{width:46px;height:46px;border-radius:12px;object-fit:cover;border:1px solid gold}
+.brand h1{font-size:18px;color:#ffd700}
+.free-badge{background:#10b98125;border:1px solid #10b981;color:#4ade80;padding:4px 8px;border-radius:8px;font-size:11px;font-weight:700}
+.user-bar{display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding-top:6px;border-top:1px solid #ffffff1a;font-size:12px}
+.user-score-tag{background:#ffd700;color:#090d1f;font-weight:800;padding:2px 8px;border-radius:6px}
+.card{background:#ffffff0d;border:1px solid #ffffff1a;border-radius:16px;padding:15px;margin-bottom:10px}
+h2{font-size:17px;margin-bottom:8px;color:#ffd700;text-align:center}
+input,select{width:100%;padding:11px;margin-bottom:9px;border-radius:10px;border:1px solid #ffffff33;background:#0d132d;color:#fff;font-size:14px}
+.phone-group{display:flex;align-items:center;background:#0d132d;border:1px solid #ffffff33;border-radius:10px;margin-bottom:9px;overflow:hidden}
+.phone-prefix{padding:11px;color:#ffd700;font-weight:800;background:#ffd70015;border-right:1px solid #ffffff26}
+.phone-group input{border:none;margin:0}
+.btn{width:100%;padding:13px;border:none;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer;margin-top:5px}
+.btn-gold{background:#fbbf24;color:#090d1f}
+.btn-green{background:#10b981;color:#052e16}
+.btn-blue{background:#2563eb;color:#fff}
+.btn-outline{background:transparent;border:1px solid #ffd700;color:#ffd700}
+.hidden{display:none!important}
+.timer-box{display:flex;align-items:center;justify-content:center;gap:6px;font-size:22px;font-weight:900;color:#ff4d4d;margin-bottom:8px}
+.hourglass{display:inline-block;animation:spin 2s infinite}
+@keyframes spin{0%{transform:rotate(0)}50%{transform:rotate(180deg)}100%{transform:rotate(180deg)}}
+.q-text{font-size:15px;font-weight:600;text-align:center;margin-bottom:12px}
+.opt-btn{width:100%;padding:10px 12px;margin-bottom:7px;border-radius:10px;background:#ffffff14;border:1px solid #ffffff26;color:#fff;font-size:14px;text-align:left;display:flex;justify-content:space-between}
+.correct{background:#15803d!important;border-color:#4ade80!important}
+.wrong{background:#b91c1c!important;border-color:#f87171!important}
+.feedback-overlay{text-align:center;padding:8px;margin-top:5px;border-radius:10px;font-weight:800}
+.fb-ok{background:#16a34a40;color:#4ade80;border:1px solid #4ade80}
+.fb-err{background:#dc262640;color:#f87171;border:1px solid #f87171}
+.ref-box{background:#2563eb25;border:1px solid #3b82f6;border-radius:12px;padding:11px;margin-bottom:12px;text-align:center}
+.vip-box{background:linear-gradient(135deg,#f59e0b33,#b4530933);border:1px solid #ffd700;border-radius:12px;padding:12px;margin-bottom:12px;text-align:center}
+.ref-code-badge{display:inline-block;background:#0d132d;border:1px dashed #ffd700;color:#ffd700;font-family:monospace;font-size:16px;font-weight:900;padding:4px 12px;border-radius:8px;margin:5px 0;letter-spacing:1.5px}
+.nav{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:6px}
+.nav button{padding:11px 4px;border-radius:10px;border:1px solid #ffffff26;background:#ffffff0d;color:#cbd5e1;font-size:13px;font-weight:700}
+.nav button.active{background:#ffd700;color:#090d1f}
+.winner-row{background:#ffffff0a;padding:9px;border-radius:10px;margin-bottom:7px;border-left:3px solid #ffd700;font-size:13px}
+@media print{body{display:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<div>
+<div class="lang-bar">
+<button class="lang-btn active" onclick="setLang('uz_cyrl',this)">Ўзбекча</button>
+<button class="lang-btn" onclick="setLang('uz_latn',this)">O'zbekcha</button>
+<button class="lang-btn" onclick="setLang('ru',this)">Русский</button>
+<button class="lang-btn" onclick="setLang('en',this)">English</button>
+</div>
+<div class="header">
+<div class="header-top">
+<div class="brand" onclick="tapLogo()">
+<img src="file_000000004be88210a11544b9fb20778c.png" alt="ILM FAN">
+<div><h1>ILM FAN</h1><span style="font-size:11px;color:#94a3b8" id="locationSubtitle">Республика билим беллашуви</span></div>
+</div>
+<div class="free-badge" id="headerBadge">100% БЕПУЛ</div>
+</div>
+<div class="user-bar hidden" id="userInfoBar">
+<span id="headerFullName" style="font-weight:600">Исм Фамилия</span>
+<span class="user-score-tag" id="headerScore">0 балл</span>
+</div>
+</div>
+<div id="screen-register" class="card">
+<h2 id="t_regTitle">Рўйхатдан ўтиш</h2>
+<input type="text" id="regName" placeholder="Исмингиз ва фамилиянгиз">
+<div class="phone-group"><span class="phone-prefix">+998</span><input type="tel" id="regPhone" maxlength="9" inputmode="numeric" placeholder="90 123 45 67" oninput="this.value=this.value.replace(/[^0-9]/g,'')"></div>
+<select id="regRegion" onchange="populateDistricts()"></select>
+<select id="regDistrict"></select>
+<input type="text" id="regRefInput" maxlength="9" placeholder="Реферал код (масалан: US0000001 ёки VIP)" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'')">
+<button class="btn btn-gold" id="t_regBtn" onclick="registerUser()">Бошлаш</button>
+</div>
+<div id="screen-home" class="card hidden">
+<div class="ref-box">
+<div id="t_refTitle" style="font-size:13px;font-weight:700;color:#60a5fa">🎁 Ҳар бир таклиф қилинган дўст учун +10 та савол!</div>
+<div><span class="ref-code-badge" id="myRefCodeDisplay">...</span></div>
+<div id="t_refDesc" style="font-size:11px;color:#cbd5e1;margin-bottom:6px">Нечта дўст таклиф қилсангиз, ҳар бири учун +10 та қўшимча савол қўшилади (<b id="bonusQDisplay" style="color:#4ade80">+0 та савол</b>)</div>
+<button class="btn btn-blue" style="padding:10px;font-size:13px" id="t_refBtn" onclick="shareRef()">📤 Реферал кодимни улашиш</button>
+</div>
+<div style="text-align:center;font-size:13px;margin-bottom:10px">
+<span id="t_limLbl">Бугунги саволлар:</span> <b id="dailyLimitText" style="color:#ffd700">0 / 10</b>
+</div>
+<button class="btn btn-gold" id="playBtn" onclick="startQuiz()">🔥 Савол-жавобни бошлаш</button>
+</div>
+<div id="screen-quiz" class="card hidden">
+<div style="display:flex;justify-content:space-between;font-size:12px;color:#94a3b8;margin-bottom:5px"><span id="qCounter">1 / 10</span><span id="msLiveDisplay" style="color:#38bdf8">0.000 s</span></div>
+<div class="timer-box"><span class="hourglass">⏳</span><span id="timerSec">10</span> <span id="t_sec" style="font-size:14px">сек</span></div>
+<div class="q-text" id="questionText">...</div>
+<div id="optionsContainer"></div>
+<div id="feedbackBox" class="feedback-overlay hidden"></div>
+</div>
+<div id="screen-winners" class="card hidden">
+<h2 id="t_winTitle">🏆 Жонли Рейтинг</h2>
+<div id="leaderboardList">...</div>
+</div>
+<div id="screen-admin" class="card hidden">
+<h2>👑 АДМИН ПАНЕЛЬ</h2>
+<div class="vip-box">
+<div style="font-size:13px;font-weight:800;color:#ffd700">👑 АДМИН VIP РЕФЕРАЛИ (ЧЕКСИЗ)</div>
+<div><span class="ref-code-badge">VIP</span></div>
+<div style="font-size:11px;color:#e2e8f0;margin-bottom:6px">VIP коди орқали кирганлар: <b id="vipRefCount" style="color:#4ade80">0 та</b></div>
+<button class="btn btn-gold" style="padding:10px;font-size:13px" onclick="shareVipRef()">📤 VIP реферал кодини улашиш</button>
+</div>
+<div id="adminPlayersList" style="max-height:300px;overflow-y:auto"></div>
+<button class="btn btn-outline" onclick="showScreen(user?'home':'register')">⬅ Орқага</button>
+</div>
+</div>
+<div class="nav hidden" id="bottomNav">
+<button class="active" id="t_navGame" onclick="switchTab('home',this)">⏳ Ўйин</button>
+<button id="t_navWin" onclick="switchTab('winners',this)">🏆 Рейтинг</button>
+</div>
+</div>
+<script>
+const SB_URL="https://"+"wfpgtenxxshwojkgbgbg."+"supabase.co";
+const SB_KEY="sb_publishable_wD3H4xj8kdt9yMDvZegNLg_-OKJd3y_";
+
+document.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('keydown',e=>{
+  if(e.key==='PrintScreen'||e.key==='F12'||(e.ctrlKey&&e.shiftKey&&(e.key==='I'||e.key==='J'))||(e.ctrlKey&&e.key==='u')){
+    e.preventDefault();return false;
+  }
+});
+
+async function sbFetch(p,m="GET",b=null){
+  try{
+    const r=await fetch(SB_URL+"/rest/v1/"+p,{method:m,headers:{"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY,"Content-Type":"application/json","Prefer":"resolution=merge-duplicates,return=representation"},body:b?JSON.stringify(b):null});
+    return await r.json();
+  }catch(e){return null;}
+}
+
+async function syncToServer(){
+  if(!user)return;
+  await sbFetch("players?on_conflict=phone","POST",{name:user.name,phone:user.phone,region:user.region,district:user.district,score:user.score,total_ms:user.totalMs,ref_by:user.refBy||null,free_games:user.freeGames||0,ref_code:user.refCode||null,updated_at:new Date().toISOString()});
+}
+
+async function pullFromServer(){
+  if(!user)return;
+  const d=await sbFetch("players?phone=eq."+encodeURIComponent(user.phone)+"&select=free_games,ref_code");
+  if(d&&d[0]){
+    if((d[0].free_games||0)>(user.freeGames||0))user.freeGames=d[0].free_games;
+    if(d[0].ref_code)user.refCode=d[0].ref_code;
+    localStorage.setItem('ilmFanUserV7',JSON.stringify(user));
+    updateUI();
+  }
+}
+
+function makeLatinInitials(fullName){
+  const map={'А':'A','Б':'B','В':'V','Г':'G','Д':'D','Е':'E','Ё':'Y','Ж':'J','З':'Z','И':'I','Й':'Y','К':'K','Л':'L','М':'M','Н':'N','О':'O','П':'P','Р':'R','С':'S','Т':'T','У':'U','Ф':'F','Х':'X','Ц':'S','Ч':'C','Ш':'S','Ъ':'','Ь':'','Э':'E','Ю':'Y','Я':'Y','Ў':'O','Қ':'Q','Ғ':'G','Ҳ':'H'};
+  const parts=fullName.trim().toUpperCase().split(/\s+/);
+  const c1=parts[0]?parts[0][0]:'I';
+  const c2=parts[1]?parts[1][0]:(parts[0]&&parts[0][1]?parts[0][1]:'F');
+  const l1=map[c1]!==undefined?map[c1]:c1;
+  const l2=map[c2]!==undefined?map[c2]:c2;
+  return (l1+l2).replace(/[^A-Z]/g,'X').padEnd(2,'X').slice(0,2);
+}
+
+let logoTaps=0,tapTimer=null;
+function tapLogo(){
+  logoTaps++;clearTimeout(tapTimer);
+  tapTimer=setTimeout(()=>logoTaps=0,2000);
+  if(logoTaps>=5){logoTaps=0;if(prompt("PIN:")==="25051986")openAdmin();}
+}
+
+async function openAdmin(){
+  showScreen('admin');
+  const l=document.getElementById('adminPlayersList');l.innerHTML="Юкланмоқда...";
+  const d=await sbFetch("players?select=*&order=score.desc,total_ms.asc");
+  if(!d||!Array.isArray(d)){l.innerHTML="Маълумот йўқ";return;}
+  const vipCount=d.filter(p=>p.ref_by==='VIP').length;
+  document.getElementById('vipRefCount').innerText=vipCount+" та";
+  l.innerHTML=`<div style="background:#00000066;border:1px solid #ffd700;border-radius:12px;padding:10px;margin-bottom:10px;text-align:center"><div style="font-size:12px;color:#94a3b8">👥 ЖАМИ РЎЙХАТДАН ЎТГАНЛАР</div><div style="font-size:24px;font-weight:800;color:#4ade80">${d.length} та</div></div>`+
+  (d.length?d.map((p,i)=>`<div class="winner-row"><b>${i+1}. ${p.name}</b> <span style="color:#ffd700">[${p.ref_code||'-'}]</span><br><span style="color:#4ade80">${p.score} балл</span> (${((p.total_ms||0)/1000).toFixed(3)}s) | Таклифлар: <b>${p.free_games||0}</b> ${p.ref_by?'| Кимдан: <b>'+p.ref_by+'</b>':''}<br><small style="color:#94a3b8">${p.phone} | ${p.region}, ${p.district}</small></div>`).join(''):'');
+}
+  const regionsData={
+  "Қорақалпоғистон Республикаси":["Нукус ш.","Амударё","Беруний","Бўзатов","Қонликўл","Қораўзак","Кегейли","Қўнғирот","Мўйноқ","Нукус","Тахиатош","Тахтакўпир","Тўрткўл","Хўжайли","Чимбой","Шуманай","Элликқалъа"],
+  "Андижон вилояти":["Андижон ш.","Хонобод ш.","Андижон","Асака","Балиқчи","Бўстон","Булоқбоши","Избоскан","Жалақудуқ","Хўжаобод","Қўрғонтепа","Марҳамат","Олтинкўл","Пахтаобод","Шаҳрихон","Улуғнор"],
+  "Бухоро вилояти":["Бухоро ш.","Когон ш.","Олот","Бухоро","Ғиждувон","Жондор","Когон","Қоракўл","Қоровулбозор","Пешку","Ромитан","Шофиркон","Вобкент"],
+  "Жиззах вилояти":["Жиззах ш.","Арнасой","Бахмал","Дўстлик","Фориш","Ғаллаорол","Ш.Рашидов","Мирзачўл","Пахтакор","Янгиобод","Зомин","Зафаробод","Зарбдор"],
+  "Қашқадарё вилояти":["Қарши ш.","Шаҳрисабз ш.","Чироқчи","Деҳқонобод","Ғузор","Қамаши","Қарши","Косон","Касби","Китоб","Кўкдала","Миришкор","Муборак","Нишон","Шаҳрисабз","Яккабоғ"],
+  "Навоий вилояти":["Навоий ш.","Зарафшон ш.","Ғозғон ш.","Конимех","Қизилтепа","Хатирчи","Навбаҳор","Кармана","Нурота","Томди","Учқудуқ"],
+  "Наманган вилояти":["Наманган ш.","Давлатобод","Янги Наманган","Чортоқ","Чуст","Косонсой","Мингбулоқ","Наманган","Норин","Поп","Тўрақўрғон","Учқўрғон","Уйчи","Янгиқўрғон"],
+  "Самарқанд вилояти":["Самарқанд ш.","Каттақўрғон ш.","Булунғур","Иштихон","Жомбой","Каттақўрғон","Қўшработ","Нарпай","Нуробод","Оқдарё","Пахтачи","Пайариқ","Пастдарғом","Самарқанд","Тойлоқ","Ургут"],
+  "Сирдарё вилояти":["Гулистон ш.","Ширин ш.","Янгиер ш.","Оқолтин","Боёвут","Гулистон","Ховос","Мирзаобод","Сардоба","Сайхунобод","Сирдарё"],
+  "Сурхондарё вилояти":["Термиз ш.","Олтинсой","Ангор","Бандихон","Бойсун","Денов","Жарқўрғон","Қизириқ","Қумқўрғон","Музработ","Сариосиё","Шеробод","Шўрчи","Термиз","Узун"],
+  "Тошкент вилояти":["Нурафшон ш.","Олмалиқ ш.","Ангрен ш.","Бекобод ш.","Чирчиқ ш.","Оҳангарон ш.","Янгийўл ш.","Оққўрғон","Оҳангарон","Бекобод","Бўстонлиқ","Бўка","Чиноз","Қибрай","Паркент","Пискент","Қуйи Чирчиқ","Ўрта Чирчиқ","Янгийўл","Юқори Чирчиқ","Зангиота","Тошкент"],
+  "Фарғона вилояти":["Фарғона ш.","Қўқон ш.","Марғилон ш.","Қувасой ш.","Олтиариқ","Бағдод","Бешариқ","Бувайда","Данғара","Фарғона","Фурқат","Қўштепа","Қува","Риштон","Сўх","Тошлоқ","Учкўприк","Ўзбекистон","Ёзёвон"],
+  "Хоразм вилояти":["Урганч ш.","Хива ш.","Боғот","Гурлан","Хонқа","Ҳазорасп","Хива","Қўшкўпир","Шовот","Тупроққалъа","Урганч","Янгиариқ","Янгибозор"],
+  "Тошкент шаҳри":["Олмазор","Бектемир","Миробод","Мирзо Улуғбек","Сергели","Шайхонтоҳур","Учтепа","Яккасарой","Яшнобод","Юнусобод","Чилонзор","Янгиҳаёт"]
+};
+
+const dict={
+  uz_cyrl:{sub:"Республика билим беллашуви",badge:"100% БЕПУЛ",regTitle:"Рўйхатдан ўтиш",phName:"Исмингиз ва фамилиянгиз",selReg:"Вилоятингизни танланг",selDist:"Туманингизни танланг",phRef:"Реферал код (масалан: US0000001 ёки VIP)",regBtn:"Бошлаш",refTitle:"🎁 Ҳар бир таклиф қилинган дўст учун +10 та савол!",refBtn:"📤 Реферал кодимни улашиш",limLbl:"Бугунги саволлар:",playBtn:"🔥 Савол-жавобни бошлаш",doneBtn:"✅ Бугунги саволлар тугади",sec:"сек",okMsg:"✔ Тўғри! +10",errMsg:"✖ Нотўғри!",timeMsg:"✖ Вақт тугади!",cheatMsg:"⚠️ Иловадан чиқилди! 0 балл!",winTitle:"🏆 Жонли Рейтинг",navGame:"⏳ Ўйин",navWin:"🏆 Рейтинг",ball:"балл",fillErr:"Барча майдонларни тўлдиринг!"},
+  uz_latn:{sub:"Respublika bilim bellashuvi",badge:"100% BEPUL",regTitle:"Ro'yxatdan o'tish",phName:"Ismingiz va familiyangiz",selReg:"Viloyatingizni tanlang",selDist:"Tumaningizni tanlang",phRef:"Referal kod (masalan: US0000001 yoki VIP)",regBtn:"Boshlash",refTitle:"🎁 Har bir taklif qilingan do'st uchun +10 ta savol!",refBtn:"📤 Referal kodimni ulashish",limLbl:"Bugungi savollar:",playBtn:"🔥 Savol-javobni boshlash",doneBtn:"✅ Bugungi savollar tugadi",sec:"soniya",okMsg:"✔ To'g'ri! +10",errMsg:"✖ Noto'g'ri!",timeMsg:"✖ Vaqt tugadi!",cheatMsg:"⚠️ Ilovadan chiqildi! 0 ball!",winTitle:"🏆 Jonli Reyting",navGame:"⏳ O'yin",navWin:"🏆 Reyting",ball:"ball",fillErr:"Barcha maydonlarni to'ldiring!"},
+  ru:{sub:"Республиканская олимпиада знаний",badge:"100% БЕСПЛАТНО",regTitle:"Регистрация",phName:"Имя и фамилия",selReg:"Выберите область",selDist:"Выберите район",phRef:"Реферальный код (например: US0000001 или VIP)",regBtn:"Начать",refTitle:"🎁 За каждого приглашённого друга +10 вопросов!",refBtn:"📤 Поделиться реферальным кодом",limLbl:"Вопросы на сегодня:",playBtn:"🔥 Начать викторину",doneBtn:"✅ Вопросы на сегодня завершены",sec:"сек",okMsg:"✔ Верно! +10",errMsg:"✖ Неверно!",timeMsg:"✖ Время вышло!",cheatMsg:"⚠️ Выход из игры! 0 баллов!",winTitle:"🏆 Живой рейтинг",navGame:"⏳ Игра",navWin:"🏆 Рейтинг",ball:"балл",fillErr:"Заполните все поля!"},
+  en:{sub:"National Knowledge Olympiad",badge:"100% FREE",regTitle:"Registration",phName:"Full Name",selReg:"Select region",selDist:"Select district",phRef:"Referral code (e.g. US0000001 or VIP)",regBtn:"Start",refTitle:"🎁 +10 extra questions for every invited friend!",refBtn:"📤 Share my referral code",limLbl:"Today's questions:",playBtn:"🔥 Start Quiz",doneBtn:"✅ Today's questions completed",sec:"sec",okMsg:"✔ Correct! +10",errMsg:"✖ Wrong!",timeMsg:"✖ Time's up!",cheatMsg:"⚠️ Left app! 0 pts!",winTitle:"🏆 Live Leaderboard",navGame:"⏳ Game",navWin:"🏆 Ranking",ball:"pts",fillErr:"Please fill all fields!"}
+};
+
+const qBank={
+  uz_cyrl:[
+    {q:"«Ал-Жабр» асари муаллифи ким?",opts:["A) Ибн Сино","B) Ал-Хоразмий","C) Беруний","D) Улуғбек","E) Фарғоний"],k:1},{q:"Энг катта ички аъзо қайси?",opts:["A) Юрак","B) Ўпка","C) Жигар","D) Буйрак","E) Ошқозон"],k:2},{q:"Энг катта сайёра қайси?",opts:["A) Марс","B) Сатурн","C) Юпитер","D) Уран","E) Зуҳра"],k:2},{q:"Амир Темур туғилган йил?",opts:["A) 1336","B) 1340","C) 1370","D) 1395","E) 1405"],k:0},{q:"Ёруғлик тезлиги сониясига?",opts:["A) 30 000 км","B) 100 000 км","C) 150 000 км","D) 300 000 км","E) 500 000 км"],k:3},{q:"Дунёдаги энг узун дарё?",opts:["A) Амазонка","B) Нил","C) Сирдарё","D) Миссисипи","E) Янцзи"],k:1},{q:"Менделеев жадвалида 1-элемент?",opts:["A) Гелий","B) Кислород","C) Водород","D) Углерод","E) Азот"],k:2},{q:"«Хамса» нечта достон?",opts:["A) 3","B) 4","C) 5","D) 6","E) 7"],k:2},{q:"Ернинг табиий йўлдоши?",opts:["A) Қуёш","B) Ой","C) Марс","D) Фобос","E) Зуҳра"],k:1},{q:"1 байт неча бит?",opts:["A) 2","B) 4","C) 8","D) 16","E) 32"],k:2}
+  ],
+  uz_latn:[
+    {q:"«Al-Jabr» muallifi kim?",opts:["A) Ibn Sino","B) Al-Xorazmiy","C) Beruniy","D) Ulug'bek","E) Farg'oniy"],k:1},{q:"Eng katta ichki a'zo qaysi?",opts:["A) Yurak","B) O'pka","C) Jigar","D) Buyrak","E) Oshqozon"],k:2},{q:"Eng katta sayyora qaysi?",opts:["A) Mars","B) Saturn","C) Yupiter","D) Uran","E) Zuhra"],k:2},{q:"Amir Temur tug'ilgan yil?",opts:["A) 1336","B) 1340","C) 1370","D) 1395","E) 1405"],k:0},{q:"Yorug'lik tezligi soniyasiga?",opts:["A) 30 000 km","B) 100 000 km","C) 150 000 km","D) 300 000 km","E) 500 000 km"],k:3},{q:"Dunyodagi eng uzun daryo?",opts:["A) Amazonka","B) Nil","C) Sirdaryo","D) Missisipi","E) Yanszi"],k:1},{q:"Mendeleyev jadvalida 1-element?",opts:["A) Geliy","B) Kislorod","C) Vodorod","D) Uglerod","E) Azot"],k:2},{q:"«Xamsa» nechta doston?",opts:["A) 3","B) 4","C) 5","D) 6","E) 7"],k:2},{q:"Yerning tabiiy yo'ldoshi?",opts:["A) Quyosh","B) Oy","C) Mars","D) Fobos","E) Zuhra"],k:1},{q:"1 bayt necha bit?",opts:["A) 2","B) 4","C) 8","D) 16","E) 32"],k:2}
+  ],
+  ru:[
+    {q:"Автор «Аль-Джабр»?",opts:["A) Ибн Сина","B) Аль-Хорезми","C) Беруни","D) Улугбек","E) Фергани"],k:1},{q:"Самый большой внутренний орган?",opts:["A) Сердце","B) Лёгкие","C) Печень","D) Почки","E) Желудок"],k:2},{q:"Самая большая планета?",opts:["A) Марс","B) Сатурн","C) Юпитер","D) Уран","E) Венера"],k:2},{q:"Год рождения Амира Темура?",opts:["A) 1336","B) 1340","C) 1370","D) 1395","E) 1405"],k:0},{q:"Скорость света в секунду?",opts:["A) 30 000 км","B) 100 000 км","C) 150 000 км","D) 300 000 км","E) 500 000 км"],k:3},{q:"Самая длинная река?",opts:["A) Амазонка","B) Нил","C) Сырдарья","D) Миссисипи","E) Янцзы"],k:1},{q:"1-й элемент таблицы Менделеева?",opts:["A) Гелий","B) Кислород","C) Водород","D) Углерод","E) Азот"],k:2},{q:"Сколько поэм в «Хамсе»?",opts:["A) 3","B) 4","C) 5","D) 6","E) 7"],k:2},{q:"Спутник Земли?",opts:["A) Солнце","B) Луна","C) Марс","D) Фобос","E) Венера"],k:1},{q:"Сколько бит в 1 байте?",opts:["A) 2","B) 4","C) 8","D) 16","E) 32"],k:2}
+  ],
+  en:[
+    {q:"Author of 'Al-Jabr'?",opts:["A) Ibn Sina","B) Al-Khwarizmi","C) Al-Biruni","D) Ulugh Beg","E) Al-Farghani"],k:1},{q:"Largest internal organ?",opts:["A) Heart","B) Lungs","C) Liver","D) Kidneys","E) Stomach"],k:2},{q:"Largest planet?",opts:["A) Mars","B) Saturn","C) Jupiter","D) Uranus","E) Venus"],k:2},{q:"Amir Temur birth year?",opts:["A) 1336","B) 1340","C) 1370","D) 1395","E) 1405"],k:0},{q:"Speed of light per second?",opts:["A) 30,000 km","B) 100,000 km","C) 150,000 km","D) 300,000 km","E) 500,000 km"],k:3},{q:"Longest river in the world?",opts:["A) Amazon","B) Nile","C) Syr Darya","D) Mississippi","E) Yangtze"],k:1},{q:"1st Periodic Table element?",opts:["A) Helium","B) Oxygen","C) Hydrogen","D) Carbon","E) Nitrogen"],k:2},{q:"Poems in 'Khamsa'?",opts:["A) 3","B) 4","C) 5","D) 6","E) 7"],k:2},{q:"Earth's natural satellite?",opts:["A) Sun","B) Moon","C) Mars","D) Phobos","E) Venus"],k:1},{q:"Bits in 1 byte?",opts:["A) 2","B) 4","C) 8","D) 16","E) 32"],k:2}
+  ]
+};
+  let currentLang=localStorage.getItem('ilmFanLang')||'uz_cyrl';
+let user=JSON.parse(localStorage.getItem('ilmFanUserV7'))||null;
+let timerInterval=null,msInterval=null,timeLeft=10,currentQuestions=[],qIndex=0,questionStartTime=0,isQuestionActive=false;
+
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&isQuestionActive)penalizeExit();});
+window.addEventListener('blur',()=>{if(isQuestionActive)penalizeExit();});
+
+function penalizeExit(){
+  if(!isQuestionActive)return;
+  isQuestionActive=false;clearInterval(timerInterval);clearInterval(msInterval);
+  const t=dict[currentLang];
+  document.querySelectorAll('.opt-btn').forEach(b=>b.disabled=true);
+  user.todayCount++;user.totalMs+=10000;saveUser();
+  const fb=document.getElementById('feedbackBox');fb.className='feedback-overlay fb-err';fb.innerText=t.cheatMsg+" ("+user.score+" "+t.ball+")";fb.classList.remove('hidden');
+  setTimeout(()=>{qIndex++;loadQuestion();},1200);
+}
+
+function shareCode(code){
+  const appUrl=window.location.origin+window.location.pathname;
+  const msg="ILM FAN — Республика билим беллашуви!\nРеферал код: "+code+"\nИлова: "+appUrl;
+  if(navigator.share){navigator.share({title:"ILM FAN",text:msg});}
+  else{navigator.clipboard.writeText(msg);alert("Нусхаланди:\n"+msg);}
+}
+function shareRef(){shareCode(user.refCode);}
+function shareVipRef(){shareCode("VIP");}
+
+function applyLang(){
+  const t=dict[currentLang];
+  if(!user)document.getElementById('locationSubtitle').innerText=t.sub;
+  document.getElementById('headerBadge').innerText=t.badge;
+  document.getElementById('t_regTitle').innerText=t.regTitle;
+  document.getElementById('regName').placeholder=t.phName;
+  document.getElementById('regRefInput').placeholder=t.phRef;
+  document.getElementById('t_regBtn').innerText=t.regBtn;
+  document.getElementById('t_refTitle').innerText=t.refTitle;
+  document.getElementById('t_refBtn').innerText=t.refBtn;
+  document.getElementById('t_limLbl').innerText=t.limLbl;
+  document.getElementById('t_sec').innerText=t.sec;
+  document.getElementById('t_winTitle').innerText=t.winTitle;
+  document.getElementById('t_navGame').innerText=t.navGame;
+  document.getElementById('t_navWin').innerText=t.navWin;
+}
+
+function populateRegions(){
+  const t=dict[currentLang],r=document.getElementById('regRegion'),prev=r.value;
+  r.innerHTML=`<option value="">${t.selReg}</option>`+Object.keys(regionsData).map(k=>`<option value="${k}">${k}</option>`).join('');
+  if(prev)r.value=prev;
+  populateDistricts();
+}
+function populateDistricts(){
+  const t=dict[currentLang],r=document.getElementById('regRegion').value,d=document.getElementById('regDistrict');
+  d.innerHTML=`<option value="">${t.selDist}</option>`+(r&&regionsData[r]?regionsData[r].map(x=>`<option value="${x}">${x}</option>`).join(''):'');
+}
+function setLang(l,b){currentLang=l;localStorage.setItem('ilmFanLang',l);document.querySelectorAll('.lang-btn').forEach(x=>x.classList.remove('active'));if(b)b.classList.add('active');applyLang();populateRegions();updateUI();}
+function getTodayStr(){return new Date().toISOString().split('T')[0];}
+
+async function initApp(){
+  const m={'uz_cyrl':0,'uz_latn':1,'ru':2,'en':3};
+  document.querySelectorAll('.lang-btn').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.lang-btn')[m[currentLang]].classList.add('active');
+  applyLang();populateRegions();
+  if(user){
+    if(user.lastPlayDate!==getTodayStr()){user.todayCount=0;user.lastPlayDate=getTodayStr();saveUser();}
+    document.getElementById('screen-register').classList.add('hidden');
+    document.getElementById('bottomNav').classList.remove('hidden');
+    document.getElementById('userInfoBar').classList.remove('hidden');
+    updateUI();showScreen('home');await pullFromServer();syncToServer();
+  }
+}
+
+async function registerUser(){
+  const t=dict[currentLang],name=document.getElementById('regName').value.trim(),ph=document.getElementById('regPhone').value.trim(),reg=document.getElementById('regRegion').value,dist=document.getElementById('regDistrict').value,refIn=document.getElementById('regRefInput').value.trim().toUpperCase();
+  if(!name||ph.length!==9||!reg||!dist){alert(t.fillErr);return;}
+  const allUsers=await sbFetch("players?select=id");
+  const nextNum=(Array.isArray(allUsers)?allUsers.length:0)+1;
+  const myCode=makeLatinInitials(name)+String(nextNum).padStart(7,'0');
+  let validRef=null,startBonus=0;
+  if(refIn==="VIP"){validRef="VIP";startBonus=1;}
+  else if(refIn&&refIn!==myCode){
+    const inv=await sbFetch("players?ref_code=eq."+encodeURIComponent(refIn)+"&select=phone,free_games");
+    if(inv&&inv[0]){
+      validRef=refIn;
+      await sbFetch("players?phone=eq."+encodeURIComponent(inv[0].phone),"PATCH",{free_games:(inv[0].free_games||0)+1});
+    }
+  }
+  user={name,phone:"+998"+ph,region:reg,district:dist,score:0,totalMs:0,todayCount:0,lastPlayDate:getTodayStr(),refBy:validRef,freeGames:startBonus,refCode:myCode};
+  saveUser();initApp();
+}
+
+function saveUser(){localStorage.setItem('ilmFanUserV7',JSON.stringify(user));updateUI();syncToServer();}
+
+function updateUI(){
+  if(!user)return;
+  const t=dict[currentLang],maxQ=10+((user.freeGames||0)*10);
+  document.getElementById('locationSubtitle').innerText=user.region+", "+user.district;
+  document.getElementById('headerFullName').innerText=user.name;
+  document.getElementById('headerScore').innerText=user.score+" "+t.ball;
+  document.getElementById('myRefCodeDisplay').innerText=user.refCode||"...";
+  document.getElementById('bonusQDisplay').innerText="+"+((user.freeGames||0)*10)+" та савол";
+  document.getElementById('dailyLimitText').innerText=user.todayCount+" / "+maxQ;
+  if(user.todayCount>=maxQ){document.getElementById('playBtn').innerText=t.doneBtn;document.getElementById('playBtn').disabled=true;}
+  else{document.getElementById('playBtn').innerText=t.playBtn;document.getElementById('playBtn').disabled=false;}
+}
+
+function switchTab(tab,b){
+  isQuestionActive=false;clearInterval(timerInterval);clearInterval(msInterval);
+  document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');
+  if(tab==='winners')renderWinners();
+  if(tab==='home')pullFromServer();
+  showScreen(tab);
+}
+function showScreen(n){['register','home','quiz','winners','admin'].forEach(s=>document.getElementById('screen-'+s).classList.add('hidden'));document.getElementById('screen-'+n).classList.remove('hidden');}
+
+function startQuiz(){
+  const maxQ=10+((user.freeGames||0)*10);
+  if(user.todayCount>=maxQ)return;
+  const bank=qBank[currentLang];
+  currentQuestions=[];
+  for(let i=user.todayCount;i<maxQ;i++)currentQuestions.push(bank[i%bank.length]);
+  qIndex=0;showScreen('quiz');loadQuestion();
+}
+
+function loadQuestion(){
+  clearInterval(timerInterval);clearInterval(msInterval);isQuestionActive=false;
+  document.getElementById('feedbackBox').classList.add('hidden');
+  if(qIndex>=currentQuestions.length){showScreen('home');return;}
+  const qObj=currentQuestions[qIndex],maxQ=10+((user.freeGames||0)*10);
+  document.getElementById('qCounter').innerText=(user.todayCount+1)+" / "+maxQ;
+  document.getElementById('questionText').innerText=qObj.q;
+  const box=document.getElementById('optionsContainer');box.innerHTML='';
+  qObj.opts.forEach((o,i)=>{const b=document.createElement('button');b.className='opt-btn';b.innerText=o;b.onclick=()=>selectAnswer(i,b);box.appendChild(b);});
+  timeLeft=10;document.getElementById('timerSec').innerText=timeLeft;questionStartTime=performance.now();isQuestionActive=true;
+  msInterval=setInterval(()=>{document.getElementById('msLiveDisplay').innerText=((performance.now()-questionStartTime)/1000).toFixed(3)+" s";},37);
+  timerInterval=setInterval(()=>{timeLeft--;document.getElementById('timerSec').innerText=timeLeft;if(timeLeft<=0)handleTimeout();},1000);
+}
+
+function handleTimeout(){
+  isQuestionActive=false;clearInterval(timerInterval);clearInterval(msInterval);
+  const t=dict[currentLang];
+  document.querySelectorAll('.opt-btn').forEach(b=>b.disabled=true);
+  user.todayCount++;user.totalMs+=10000;saveUser();
+  const fb=document.getElementById('feedbackBox');fb.className='feedback-overlay fb-err';fb.innerText=t.timeMsg+" ("+user.score+" "+t.ball+")";fb.classList.remove('hidden');
+  setTimeout(()=>{qIndex++;loadQuestion();},1100);
+}
+
+function selectAnswer(i,b){
+  isQuestionActive=false;clearInterval(timerInterval);clearInterval(msInterval);
+  const t=dict[currentLang],ms=Math.round(performance.now()-questionStartTime),qObj=currentQuestions[qIndex],btns=document.querySelectorAll('.opt-btn');
+  btns.forEach(x=>x.disabled=true);user.todayCount++;
+  const fb=document.getElementById('feedbackBox');
+  if(i===qObj.k){
+    b.classList.add('correct');b.innerHTML+=' <span>✔</span>';user.score+=10;user.totalMs+=ms;saveUser();
+    fb.className='feedback-overlay fb-ok';fb.innerText=t.okMsg+" ("+user.score+" "+t.ball+")";
+  }else{
+    b.classList.add('wrong');b.innerHTML+=' <span>✖</span>';btns[qObj.k].classList.add('correct');
+    user.totalMs+=10000;saveUser();
+    fb.className='feedback-overlay fb-err';fb.innerText=t.errMsg+" ("+user.score+" "+t.ball+")";
+  }
+  fb.classList.remove('hidden');setTimeout(()=>{qIndex++;loadQuestion();},1100);
+}
+
+async function renderWinners(){
+  const t=dict[currentLang],l=document.getElementById('leaderboardList');l.innerHTML="...";
+  const d=await sbFetch("players?select=name,region,district,score,total_ms&order=score.desc,total_ms.asc&limit=10");
+  if(!d||!Array.isArray(d)||!d.length){l.innerHTML="...";return;}
+  const m=["🥇","🥈","🥉"];
+  l.innerHTML=d.map((p,i)=>`<div class="winner-row"><b>${m[i]||(i+1)+"."} ${p.name}</b> — <span style="color:#ffd700">${p.score} ${t.ball} (${((p.total_ms||0)/1000).toFixed(3)}s)</span><br><small style="color:#94a3b8">📍 ${p.region}, ${p.district}</small></div>`).join('');
+}
+
+initApp();
+</script>
+</body>
+</html>
