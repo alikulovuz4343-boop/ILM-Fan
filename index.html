@@ -1,0 +1,568 @@
+<body>
+<div class="app">
+<div>
+<div class="lang-bar">
+<button class="lang-btn active" onclick="setLang('uz_cyrl',this)">🇺🇿 Ўзбекча</button>
+<button class="lang-btn" onclick="setLang('uz_latn',this)">🇺🇿 O'zbekcha</button>
+<button class="lang-btn" onclick="setLang('kk',this)">🇰🇿 Қазақша</button>
+<button class="lang-btn" onclick="setLang('tg',this)">🇹🇯 Тоҷикӣ</button>
+<button class="lang-btn" onclick="setLang('ky',this)">🇰🇬 Кыргызча</button>
+<button class="lang-btn" onclick="setLang('tk',this)">🇹🇲 Türkmençe</button>
+<button class="lang-btn" onclick="setLang('ru',this)">🇷🇺 Русский</button>
+<button class="lang-btn" onclick="setLang('en',this)">🇬🇧 English</button>
+</div>
+<div class="header">
+<div class="header-top">
+<div class="brand" onclick="tapLogo()">
+<img src="file_000000004be88210a11544b9fb20778c.png" alt="ILM FAN">
+<div><h1>ILM FAN</h1><span style="font-size:11px;color:#94a3b8" id="locationSubtitle">Халқаро билим беллашуви</span></div>
+</div>
+</div>
+<div class="user-bar hidden" id="userInfoBar">
+<span id="headerFullName" style="font-weight:600">Исм Фамилия</span>
+<span class="user-score-tag" id="headerScore">0 балл</span>
+</div>
+</div>
+<div id="screen-register" class="card">
+<h2 id="t_regTitle">Рўйхатдан ўтиш</h2>
+<input type="text" id="regName" placeholder="Исмингиз ва фамилиянгиз">
+<select id="regCountry" onchange="onCountryChange()"></select>
+<div class="phone-group"><span class="phone-prefix" id="phonePrefix">+998</span><input type="tel" id="regPhone" maxlength="10" inputmode="numeric" placeholder="90 123 45 67" oninput="this.value=this.value.replace(/[^0-9]/g,'')"></div>
+<select id="regRegion" onchange="populateDistricts()"></select>
+<select id="regDistrict"></select>
+<input type="text" id="regRefInput" maxlength="9" placeholder="Реферал код (масалан: US0000001 ёки VIP)" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'')">
+<button class="btn btn-gold" id="t_regBtn" onclick="registerUser()">Бошлаш</button>
+</div>
+<div id="screen-home" class="card hidden">
+<div class="ref-box">
+<div id="t_refTitle" style="font-size:13px;font-weight:700;color:#60a5fa">🎁 Ҳар бир таклиф қилинган дўст учун +15 та савол!</div>
+<div><span class="ref-code-badge" id="myRefCodeDisplay">...</span></div>
+<div id="t_refDesc" style="font-size:11px;color:#cbd5e1;margin-bottom:6px"></div>
+<button class="btn btn-blue" style="padding:10px;font-size:13px" id="t_refBtn" onclick="shareRef()">📤 Реферал кодимни улашиш</button>
+</div>
+<div style="text-align:center;font-size:13px;margin-bottom:10px">
+<span id="t_limLbl">Бугунги саволлар:</span> <b id="dailyLimitText" style="color:#ffd700">0 / 15</b>
+</div>
+<button class="btn btn-gold" id="playBtn" onclick="startQuiz()">🔥 Савол-жавобни бошлаш</button>
+</div>
+<div id="screen-quiz" class="card hidden">
+<div style="display:flex;justify-content:space-between;font-size:12px;color:#94a3b8;margin-bottom:5px"><span id="qCounter">1 / 15</span><span id="msLiveDisplay" style="color:#38bdf8">0.000 s</span></div>
+<div class="timer-box" id="timerBox"><span class="hourglass">⏳</span><span id="timerSec">15</span> <span id="t_sec" style="font-size:14px">сек</span></div>
+<div class="q-text" id="questionText">...</div>
+<div id="optionsContainer"></div>
+<div id="feedbackBox" class="feedback-overlay hidden"></div>
+</div>
+<div id="screen-winners" class="card hidden">
+<h2 id="t_winTitle">🏆 Жонли Рейтинг</h2>
+<div id="leaderboardList">...</div>
+</div>
+<div id="screen-admin" class="card hidden">
+<h2 id="t_admTitle">👑 АДМИН ПАНЕЛЬ</h2>
+<div class="vip-box">
+<div id="t_vipTitle" style="font-size:13px;font-weight:800;color:#ffd700">👑 АДМИН VIP РЕФЕРАЛИ (ЧЕКСИЗ)</div>
+<div><span class="ref-code-badge">VIP</span></div>
+<div style="font-size:11px;color:#e2e8f0;margin-bottom:6px"><span id="t_vipCntLbl">VIP коди орқали кирганлар:</span> <b id="vipRefCount" style="color:#4ade80">0</b></div>
+<button class="btn btn-gold" style="padding:10px;font-size:13px" id="t_vipBtn" onclick="shareVipRef()">📤 VIP реферал кодини улашиш</button>
+</div>
+<div id="adminPlayersList" style="max-height:300px;overflow-y:auto"></div>
+<button class="btn btn-outline" id="t_admBack" onclick="showScreen(user?'home':'register')">⬅ Орқага</button>
+</div>
+</div>
+<div class="nav hidden" id="bottomNav">
+<button class="active" id="t_navGame" onclick="switchTab('home',this)">⏳ Ўйин</button>
+<button id="t_navWin" onclick="switchTab('winners',this)">🏆 Рейтинг</button>
+</div>
+</div>
+<body>
+<div class="app">
+<div>
+<div class="lang-bar">
+<button class="lang-btn active" onclick="setLang('uz_cyrl',this)">🇺🇿 Ўзбекча</button>
+<button class="lang-btn" onclick="setLang('uz_latn',this)">🇺🇿 O'zbekcha</button>
+<button class="lang-btn" onclick="setLang('kk',this)">🇰🇿 Қазақша</button>
+<button class="lang-btn" onclick="setLang('tg',this)">🇹🇯 Тоҷикӣ</button>
+<button class="lang-btn" onclick="setLang('ky',this)">🇰🇬 Кыргызча</button>
+<button class="lang-btn" onclick="setLang('tk',this)">🇹🇲 Türkmençe</button>
+<button class="lang-btn" onclick="setLang('ru',this)">🇷🇺 Русский</button>
+<button class="lang-btn" onclick="setLang('en',this)">🇬🇧 English</button>
+</div>
+<div class="header">
+<div class="header-top">
+<div class="brand" onclick="tapLogo()">
+<img src="file_000000004be88210a11544b9fb20778c.png" alt="ILM FAN">
+<div><h1>ILM FAN</h1><span style="font-size:11px;color:#94a3b8" id="locationSubtitle">Халқаро билим беллашуви</span></div>
+</div>
+</div>
+<div class="user-bar hidden" id="userInfoBar">
+<span id="headerFullName" style="font-weight:600">Исм Фамилия</span>
+<span class="user-score-tag" id="headerScore">0 балл</span>
+</div>
+</div>
+<div id="screen-register" class="card">
+<h2 id="t_regTitle">Рўйхатдан ўтиш</h2>
+<input type="text" id="regName" placeholder="Исмингиз ва фамилиянгиз">
+<select id="regCountry" onchange="onCountryChange()"></select>
+<div class="phone-group"><span class="phone-prefix" id="phonePrefix">+998</span><input type="tel" id="regPhone" maxlength="10" inputmode="numeric" placeholder="90 123 45 67" oninput="this.value=this.value.replace(/[^0-9]/g,'')"></div>
+<select id="regRegion" onchange="populateDistricts()"></select>
+<select id="regDistrict"></select>
+<input type="text" id="regRefInput" maxlength="9" placeholder="Реферал код (масалан: US0000001 ёки VIP)" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'')">
+<button class="btn btn-gold" id="t_regBtn" onclick="registerUser()">Бошлаш</button>
+</div>
+<div id="screen-home" class="card hidden">
+<div class="ref-box">
+<div id="t_refTitle" style="font-size:13px;font-weight:700;color:#60a5fa">🎁 Ҳар бир таклиф қилинган дўст учун +15 та савол!</div>
+<div><span class="ref-code-badge" id="myRefCodeDisplay">...</span></div>
+<div id="t_refDesc" style="font-size:11px;color:#cbd5e1;margin-bottom:6px"></div>
+<button class="btn btn-blue" style="padding:10px;font-size:13px" id="t_refBtn" onclick="shareRef()">📤 Реферал кодимни улашиш</button>
+</div>
+<div style="text-align:center;font-size:13px;margin-bottom:10px">
+<span id="t_limLbl">Бугунги саволлар:</span> <b id="dailyLimitText" style="color:#ffd700">0 / 15</b>
+</div>
+<button class="btn btn-gold" id="playBtn" onclick="startQuiz()">🔥 Савол-жавобни бошлаш</button>
+</div>
+<div id="screen-quiz" class="card hidden">
+<div style="display:flex;justify-content:space-between;font-size:12px;color:#94a3b8;margin-bottom:5px"><span id="qCounter">1 / 15</span><span id="msLiveDisplay" style="color:#38bdf8">0.000 s</span></div>
+<div class="timer-box" id="timerBox"><span class="hourglass">⏳</span><span id="timerSec">15</span> <span id="t_sec" style="font-size:14px">сек</span></div>
+<div class="q-text" id="questionText">...</div>
+<div id="optionsContainer"></div>
+<div id="feedbackBox" class="feedback-overlay hidden"></div>
+</div>
+<div id="screen-winners" class="card hidden">
+<h2 id="t_winTitle">🏆 Жонли Рейтинг</h2>
+<div id="leaderboardList">...</div>
+</div>
+<div id="screen-admin" class="card hidden">
+<h2 id="t_admTitle">👑 АДМИН ПАНЕЛЬ</h2>
+<div class="vip-box">
+<div id="t_vipTitle" style="font-size:13px;font-weight:800;color:#ffd700">👑 АДМИН VIP РЕФЕРАЛИ (ЧЕКСИЗ)</div>
+<div><span class="ref-code-badge">VIP</span></div>
+<div style="font-size:11px;color:#e2e8f0;margin-bottom:6px"><span id="t_vipCntLbl">VIP коди орқали кирганлар:</span> <b id="vipRefCount" style="color:#4ade80">0</b></div>
+<button class="btn btn-gold" style="padding:10px;font-size:13px" id="t_vipBtn" onclick="shareVipRef()">📤 VIP реферал кодини улашиш</button>
+</div>
+<div id="adminPlayersList" style="max-height:300px;overflow-y:auto"></div>
+<button class="btn btn-outline" id="t_admBack" onclick="showScreen(user?'home':'register')">⬅ Орқага</button>
+</div>
+</div>
+<div class="nav hidden" id="bottomNav">
+<button class="active" id="t_navGame" onclick="switchTab('home',this)">⏳ Ўйин</button>
+<button id="t_navWin" onclick="switchTab('winners',this)">🏆 Рейтинг</button>
+</div>
+</div>
+<script>
+const SB_URL="https://" + "wfpgtenxxshwojkgbgbg." + "supabase.co";
+const SB_KEY="sb_publishable_wD3H4xj8kdt9yMDvZegNLg_-OKJd3y_";
+
+document.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('keydown',e=>{
+  if(e.key==='PrintScreen'||e.key==='F12'||(e.ctrlKey&&e.shiftKey&&(e.key==='I'||e.key==='J'))||(e.ctrlKey&&e.key==='u')){
+    e.preventDefault();return false;
+  }
+});
+
+let audioCtx=null;
+function playTick(){
+  try{
+    if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.type='square';o.frequency.setValueAtTime(1100,audioCtx.currentTime);
+    g.gain.setValueAtTime(0.4,audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+0.1);
+    o.connect(g);g.connect(audioCtx.destination);
+    o.start();o.stop(audioCtx.currentTime+0.1);
+  }catch(e){}
+}
+
+async function sbFetch(p,m="GET",b=null){
+  try{
+    const r=await fetch(SB_URL+"/rest/v1/"+p,{method:m,headers:{"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY,"Content-Type":"application/json","Prefer":"resolution=merge-duplicates,return=representation"},body:b?JSON.stringify(b):null});
+    return await r.json();
+  }catch(e){return null;}
+}
+
+async function syncToServer(){
+  if(!user)return;
+  await sbFetch("players?on_conflict=phone","POST",{name:user.name,phone:user.phone,region:user.countryName+" / "+user.region,district:user.district,score:user.score,total_ms:user.totalMs,ref_by:user.refBy||null,free_games:user.freeGames||0,ref_code:user.refCode||null,updated_at:new Date().toISOString()});
+}
+
+async function pullFromServer(){
+  if(!user)return;
+  const d=await sbFetch("players?phone=eq."+encodeURIComponent(user.phone)+"&select=free_games,ref_code,score,total_ms");
+  if(d&&d[0]){
+    if((d[0].free_games||0)>(user.freeGames||0))user.freeGames=d[0].free_games;
+    if(d[0].ref_code)user.refCode=d[0].ref_code;
+    if((d[0].score||0)>user.score){user.score=d[0].score;user.totalMs=d[0].total_ms||0;}
+    localStorage.setItem('ilmFanUserV11',JSON.stringify(user));
+    updateUI();
+  }
+}
+
+function makeLatinInitials(fullName){
+  const map={'А':'A','Б':'B','В':'V','Г':'G','Д':'D','Е':'E','Ё':'Y','Ж':'J','З':'Z','И':'I','Й':'Y','К':'K','Л':'L','М':'M','Н':'N','О':'O','П':'P','Р':'R','С':'S','Т':'T','У':'U','Ф':'F','Х':'X','Ц':'S','Ч':'C','Ш':'S','Ъ':'','Ь':'','Э':'E','Ю':'Y','Я':'Y','Ў':'O','Қ':'Q','Ғ':'G','Ҳ':'H','Ә':'A','І':'I','Ң':'N','Ү':'U','Ұ':'U','Ө':'O','Ҷ':'J','Ӣ':'I','Ӯ':'U','Ç':'C','Ä':'A','Ň':'N','Ö':'O','Ş':'S','Ü':'U','Ý':'Y','Ž':'Z'};
+  const parts=fullName.trim().toUpperCase().split(/\s+/);
+  const c1=parts[0]?parts[0][0]:'I';
+  const c2=parts[1]?parts[1][0]:(parts[0]&&parts[0][1]?parts[0][1]:'F');
+  const l1=map[c1]!==undefined?map[c1]:c1;
+  const l2=map[c2]!==undefined?map[c2]:c2;
+  return (l1+l2).replace(/[^A-Z]/g,'X').padEnd(2,'X').slice(0,2);
+}
+
+function isValidPhone(cKey,ph){
+  if(/^(\d)\1+$/.test(ph))return false;
+  if(cKey==='uz')return ph.length===9&&/^(90|91|93|94|95|97|98|99|88|77|50|33|20)/.test(ph);
+  if(cKey==='ru')return ph.length===10&&/^9\d{9}$/.test(ph);
+  if(cKey==='kz')return ph.length===10&&/^7(00|01|02|05|06|07|08|47|50|51|60|61|62|63|64|71|75|76|77|78)/.test(ph);
+  if(cKey==='kg')return ph.length===9&&/^(50|55|70|75|77|22|99)/.test(ph);
+  if(cKey==='tj')return ph.length===9&&/^(90|91|92|93|98|50|55|70|77|88|00|01|11|20)/.test(ph);
+  if(cKey==='tm')return ph.length===8&&/^(61|62|63|64|65|71)/.test(ph);
+  return false;
+}
+
+let logoTaps=0,tapTimer=null;
+function tapLogo(){
+  logoTaps++;clearTimeout(tapTimer);
+  tapTimer=setTimeout(()=>logoTaps=0,2000);
+  if(logoTaps>=5){logoTaps=0;if(prompt("PIN:")==="25051986")openAdmin();}
+}
+
+async function openAdmin(){
+  showScreen('admin');
+  const t=dict[currentLang],l=document.getElementById('adminPlayersList');
+  l.innerHTML="...";
+  const d=await sbFetch("players?select=*&order=score.desc,total_ms.asc");
+  if(!d||!Array.isArray(d)){l.innerHTML="0";return;}
+  document.getElementById('vipRefCount').innerText=d.filter(p=>p.ref_by==='VIP').length;
+  l.innerHTML=`<div style="background:#00000066;border:1px solid #ffd700;border-radius:12px;padding:10px;margin-bottom:10px;text-align:center"><div style="font-size:12px;color:#94a3b8">${t.admTotalLbl}</div><div style="font-size:24px;font-weight:800;color:#4ade80">${d.length}</div></div>`+
+  (d.length?d.map((p,i)=>`<details class="winner-row"><summary><b>${i+1}. ${p.name}</b><span style="color:#ffd700">${p.score} ${t.ball} ▾</span></summary><div class="player-details">📞 ${p.phone}<br>📍 ${p.region}, ${p.district}<br>🎟 ${t.refLbl}: <b>${p.ref_code||'-'}</b> | ${t.invLbl}: <b>${p.free_games||0}</b></div></details>`).join(''):'');
+}
+  const countriesData={
+  uz:{code:"+998",len:9,ph:"90 123 45 67",name:["🇺🇿 Ўзбекистон","🇺🇿 O'zbekiston","🇺🇿 Өзбекстан","🇺🇿 Ӯзбекистон","🇺🇿 Өзбекстан","🇺🇿 Özbegistan","🇺🇿 Узбекистан","🇺🇿 Uzbekistan"],regions:[
+    {n:["Қорақалпоғистон Респ.","Qoraqalpog'iston Resp.","Қарақалпақстан Респ.","Ҷумҳурии Қарақалпоқистон","Каракалпакстан Респ.","Garagalpagystan Resp.","Респ. Каракалпакстан","Rep. of Karakalpakstan"],d:[["Нукус ш.","Nukus sh.","Нүкіс қ.","ш. Нукус","Нукус ш.","Nökis ş.","г. Нукус","Nukus city"],["Амударё","Amudaryo","Әмудария","Амударё","Амударья","Amyderýa","Амударьинский","Amudarya"],["Беруний","Beruniy","Беруни","Беруний","Беруни","Beruny","Берунийский","Beruniy"],["Қўнғирот","Qo'ng'irot","Қоңырат","Қӯнғирот","Коңурат","Goňrat","Кунградский","Kungrad"],["Тўрткўл","To'rtko'l","Төрткөл","Тӯрткӯл","Төрткүл","Dörtgül","Турткульский","Turtkul"]]},
+    {n:["Андижон вилояти","Andijon viloyati","Әндіжан облысы","Вилояти Андиҷон","Андижан облусу","Andijan welaýaty","Андижанская область","Andijan Region"],d:[["Андижон ш.","Andijon sh.","Әндіжан қ.","ш. Андиҷон","Андижан ш.","Andijan ş.","г. Андижан","Andijan city"],["Хонобод ш.","Xonobod sh.","Ханабад қ.","ш. Хонобод","Ханабад ш.","Hanabat ş.","г. Ханабад","Khanabad city"],["Асака","Asaka","Асака","Асака","Асака","Asaka","Асакинский","Asaka"],["Балиқчи","Baliqchi","Балықшы","Балиқчӣ","Балыкчы","Balykçy","Балыкчинский","Balikchi"],["Шаҳрихон","Shahrixon","Шахрихан","Шаҳрихон","Шахрихан","Şährihan","Шахриханский","Shakhrikhan"]]},
+    {n:["Бухоро вилояти","Buxoro viloyati","Бұхара облысы","Вилояти Бухоро","Бухара облусу","Buhara welaýaty","Бухарская область","Bukhara Region"],d:[["Бухоро ш.","Buxoro sh.","Бұхара қ.","ш. Бухоро","Бухара ш.","Buhara ş.","г. Бухара","Bukhara city"],["Когон ш.","Kogon sh.","Қаған қ.","ш. Когон","Каган ш.","Kagan ş.","г. Каган","Kagan city"],["Ғиждувон","G'ijduvon","Ғыждуан","Ғиждувон","Гиждуван","Gijduwan","Гиждуванский","Gijduvan"],["Қоракўл","Qorako'l","Қаракөл","Қоракӯл","Каракөл","Garagöl","Каракульский","Karakul"],["Ромитан","Romitan","Ромитан","Ромитан","Ромитан","Romitan","Ромитанский","Romitan"]]},
+    {n:["Жиззах вилояти","Jizzax viloyati","Жызақ облысы","Вилояти Ҷиззах","Жызак облусу","Jizah welaýaty","Джизакская область","Jizzakh Region"],d:[["Жиззах ш.","Jizzax sh.","Жызақ қ.","ш. Ҷиззах","Жызак ш.","Jizah ş.","г. Джизак","Jizzakh city"],["Бахмал","Baxmal","Бахмал","Бахмал","Бахмал","Bahmal","Бахмальский","Bakhmal"],["Ғаллаорол","G'allaorol","Ғалляарал","Ғаллаорол","Галляарал","Gallaaral","Галляаральский","Gallaorol"],["Зомин","Zomin","Заамин","Зомин","Заамин","Zaamin","Зааминский","Zaamin"]]},
+    {n:["Қашқадарё вилояти","Qashqadaryo viloyati","Қашқадария облысы","Вилояти Қашқадарё","Кашкадарыя облусу","Kaşkaderýa welaýaty","Кашкадарьинская область","Kashkadarya Region"],d:[["Қарши ш.","Qarshi sh.","Қаршы қ.","ш. Қаршӣ","Каршы ш.","Garşy ş.","г. Карши","Karshi city"],["Шаҳрисабз ш.","Shahrisabz sh.","Шахрисабз қ.","ш. Шаҳрисабз","Шахрисабз ш.","Şährisabz ş.","г. Шахрисабз","Shakhrisabz city"],["Ғузор","G'uzor","Ғұзар","Ғузор","Гузар","Guzar","Гузарский","Guzar"],["Китоб","Kitob","Кітап","Китоб","Китаб","Kitap","Китабский","Kitob"],["Муборак","Muborak","Мүбарак","Муборак","Мубарек","Mübärek","Мубарекский","Mubarak"]]},
+    {n:["Навоий вилояти","Navoiy viloyati","Науаи облысы","Вилояти Навоӣ","Навои облусу","Nawoýy welaýaty","Навоийская область","Navoi Region"],d:[["Навоий ш.","Navoiy sh.","Науаи қ.","ш. Навоӣ","Навои ш.","Nawoýy ş.","г. Навои","Navoi city"],["Зарафшон ш.","Zarafshon sh.","Зарафшан қ.","ш. Зарафшон","Зарафшан ш.","Zerowşan ş.","г. Зарафшан","Zarafshan city"],["Кармана","Karmana","Кармана","Кармана","Кармана","Karmana","Карманинский","Karmana"],["Қизилтепа","Qizilтепа","Қызылтөбе","Қизилтеппа","Кызылтепа","Gyzyltepe","Кызылтепинский","Kyzyltepa"],["Нурота","Nurota","Нұрата","Нурота","Нурата","Nurata","Нуратинский","Nurata"]]},
+    {n:["Наманган вилояти","Namangan viloyati","Наманған облысы","Вилояти Намангон","Наманган облусу","Namangan welaýaty","Наманганская область","Namangan Region"],d:[["Наманган ш.","Namangan sh.","Наманған қ.","ш. Намангон","Наманган ш.","Namangan ş.","г. Наманган","Namangan city"],["Косонсой","Kosonsoy","Қасансай","Косонсой","Касансай","Kasansaý","Касансайский","Kasansay"],["Поп","Pop","Пап","Поп","Пап","Pap","Папский","Pap"],["Тўрақўрғон","To'raqo'rg'on","Төреқорған","Тӯрақӯрғон","Төрөкоргон","Törägorgan","Туракурганский","Turakurgan"],["Чуст","Chust","Шуст","Чуст","Чуст","Çust","Чустский","Chust"]]},
+    {n:["Самарқанд вилояти","Samarqand viloyati","Самарқан облысы","Вилояти Самарқанд","Самарканд облусу","Samarkant welaýaty","Самаркандская область","Samarkand Region"],d:[["Самарқанд ш.","Samarqand sh.","Самарқан қ.","ш. Самарқанд","Самарканд ш.","Samarkant ş.","г. Самарканд","Samarkand city"],["Каттақўрғон ш.","Kattaqo'rg'on sh.","Қаттақорған қ.","ш. Каттақӯрғон","Каттакоргон ш.","Kattagorgan ş.","г. Каттакурган","Kattakurgan city"],["Булунғур","Bulung'ur","Бұлыңғыр","Булунғур","Булунгур","Bulungur","Булунгурский","Bulungur"],["Иштихон","Ishtixon","Іштыхан","Иштихон","Иштыхан","Iştihan","Иштыханский","Ishtikhon"],["Ургут","Urgut","Үргіт","Ургут","Ургут","Urgut","Ургутский","Urgut"]]},
+    {n:["Сирдарё вилояти","Sirdaryo viloyati","Сырдария облысы","Вилояти Сирдарё","Сырдарыя облусу","Syrderýa welaýaty","Сырдарьинская область","Syrdarya Region"],d:[["Гулистон ш.","Guliston sh.","Гүлістан қ.","ш. Гулистон","Гулистан ш.","Gülistan ş.","г. Гулистан","Gulistan city"],["Ширин ш.","Shirin sh.","Шырын қ.","ш. Ширин","Ширин ш.","Şirin ş.","г. Ширин","Shirin city"],["Янгиер ш.","Yangiyer sh.","Янгиер қ.","ш. Янгиер","Янгиер ш.","Ýangiýer ş.","г. Янгиер","Yangiyer city"],["Сирдарё","Sirdaryo","Сырдария","Сирдарё","Сырдарыя","Syrderýa","Сырдарьинский","Syrdarya"]]},
+    {n:["Сурхондарё вилояти","Surxondaryo viloyati","Сұрхандария облысы","Вилояти Сурхондарё","Сурхандарыя облусу","Surhanderýa welaýaty","Сурхандарьинская область","Surkhandarya Region"],d:[["Термиз ш.","Termiz sh.","Термез қ.","ш. Тирмиз","Термез ш.","Termez ş.","г. Термез","Termez city"],["Бойсун","Boysun","Байсын","Бойсун","Байсун","Baýsun","Байсунский","Boysun"],["Денов","Denov","Денау","Денов","Денау","Denau","Денауский","Denau"],["Шеробод","Sherobod","Шерабад","Шеробод","Шерабад","Şerabat","Шерабадский","Sherabad"]]},
+    {n:["Тошкент вилояти","Toshkent viloyati","Ташкент облысы","Вилояти Тошканд","Ташкент облусу","Daşkent welaýaty","Ташкентская область","Tashkent Region"],d:[["Нурафшон ш.","Nurafshon sh.","Нұрафшан қ.","ш. Нурафшон","Нурафшан ш.","Nurafşan ş.","г. Нурафшан","Nurafshon city"],["Олмалиқ ш.","Olmaliq sh.","Алмалық қ.","ш. Олмалиқ","Алмалык ш.","Almalyk ş.","г. Алмалык","Almalyk city"],["Ангрен ш.","Angren sh.","Ангрен қ.","ш. Ангрен","Ангрен ш.","Angren ş.","г. Ангрен","Angren city"],["Бекобод ш.","Bekobod sh.","Бекабад қ.","ш. Бекобод","Бекабад ш.","Bekabat ş.","г. Бекабад","Bekabad city"],["Чирчиқ ш.","Chirchiq sh.","Шыршық қ.","ш. Чирчиқ","Чирчик ш.","Çirçik ş.","г. Чирчик","Chirchik city"],["Зангиота","Zangiota","Зангиата","Зангиота","Зангиата","Zangiata","Зангиатинский","Zangiata"],["Янгийўл","Yangiyo'l","Янгиюль","Янгийӯл","Янгиюль","Ýangiýol","Янгиюльский","Yangiyul"]]},
+    {n:["Фарғона вилояти","Farg'ona viloyati","Ферғана облысы","Вилояти Фарғона","Фергана облусу","Fergana welaýaty","Ферганская область","Fergana Region"],d:[["Фарғона ш.","Farg'ona sh.","Ферғана қ.","ш. Фарғона","Фергана ш.","Fergana ş.","г. Фергана","Fergana city"],["Қўқон ш.","Qo'qon sh.","Қоқан қ.","ш. Қӯқон","Кокон ш.","Kokan ş.","г. Коканд","Kokand city"],["Марғилон ш.","Marg'ilon sh.","Марғылан қ.","ш. Марғилон","Маргилан ш.","Margilan ş.","г. Маргилан","Margilan city"],["Қувасой ш.","Quvasoy sh.","Қуасай қ.","ш. Қувасой","Кувасай ш.","Kuwasay ş.","г. Кувасай","Kuvasay city"],["Риштон","Rishton","Риштан","Риштон","Риштан","Riştan","Риштанский","Rishtan"]]},
+    {n:["Хоразм вилояти","Xorazm viloyati","Хорезм облысы","Вилояти Хоразм","Хорезм облусу","Horezm welaýaty","Хорезмская область","Khorezm Region"],d:[["Урганч ш.","Urganch sh.","Үргеніш қ.","ш. Урганҷ","Ургенч ш.","Ürgenç ş.","г. Ургенч","Urgench city"],["Хива ш.","Xiva sh.","Хиуа қ.","ш. Хива","Хива ш.","Hywa ş.","г. Хива","Khiva city"],["Боғот","Bog'ot","Бағат","Боғот","Багат","Bagat","Багатский","Bagat"],["Гурлан","Gurlan","Гүрлен","Гурлан","Гурлен","Gürlen","Гурленский","Gurlan"],["Ҳазорасп","Hazorasp","Хазарасп","Ҳазорасп","Хазарасп","Hazarasp","Хазараспский","Khazarasp"]]},
+    {n:["Тошкент шаҳри","Toshkent shahri","Ташкент қаласы","ш. Тошканд","Ташкент шаары","Daşkent şäheri","г. Ташкент","Tashkent City"],d:[["Олмазор","Olmazor","Алмазар","Олмазор","Алмазар","Almazar","Алмазарский","Almazar"],["Бектемир","Bektemir","Бектемір","Бектемир","Бектемир","Bektemir","Бектемирский","Bektemir"],["Миробод","Mirobod","Мирабад","Миробод","Мирабад","Mirabat","Мирабадский","Mirabad"],["Мирзо Улуғбек","Mirzo Ulug'bek","Мирзо Ұлықбек","Мирзо Улуғбек","Мирзо Улугбек","Mirzo Ulugbek","Мирзо-Улугбекский","Mirzo Ulugbek"],["Сергели","Sergeli","Сергелі","Сергелӣ","Сергели","Sergeli","Сергелийский","Sergeli"],["Шайхонтоҳур","Shayxontohur","Шайхантахур","Шайхонтоҳур","Шайхантахур","Şaýhantahur","Шайхантахурский","Shaykhantahur"],["Учтепа","Uchtepa","Үштөбе","Учтеппа","Учтепа","Üçtepe","Учтепинский","Uchtepa"],["Яккасарой","Yakkasaroy","Яккасарай","Яккасарой","Яккасарай","Ýakkasaraý","Яккасарайский","Yakkasaray"],["Яшнобод","Yashnobod","Яшнабад","Яшнобод","Яшнабад","Ýaşnabat","Яшнабадский","Yashnabad"],["Юнусобод","Yunusobod","Юнусабад","Юнусобод","Юнусабад","Ýunusabat","Юнусабадский","Yunusabad"],["Чилонзор","Chilonzor","Шыланзар","Чилонзор","Чиланзар","Çilanzar","Чиланзарский","Chilanzar"],["Янгиҳаёт","Yangihayot","Янгихаёт","Янгиҳаёт","Янгихаёт","Ýangihaýat","Янгихаётский","Yangihayot"]]}
+  ]},
+  ru:{code:"+7",len:10,ph:"912 345 67 89",name:["🇷🇺 Россия","🇷🇺 Rossiya","🇷🇺 Ресей","🇷🇺 Русия","🇷🇺 Россия","🇷🇺 Russiýa","🇷🇺 Россия","🇷🇺 Russia"],regions:[
+    {n:["Москва шаҳри","Moskva shahri","Мәскеу қ.","ш. Маскав","Москва ш.","Moskwa ş.","г. Москва","Moscow City"],d:[["Марказий","Markaziy","Орталық","Марказӣ","Борбордук","Merkezi","Центральный","Central"],["Шимолий","Shimoliy","Солтүстік","Шимолӣ","Түндүк","Demirgazyk","Северный","Northern"],["Жанубий","Janubiy","Оңтүстік","Ҷанубӣ","Түштүк","Günorta","Южный","Southern"],["Шарқий","Sharqiy","Шығыс","Шарқӣ","Чыгыш","Gündogar","Восточный","Eastern"],["Ғарбий","G'arbiy","Батыс","Ғарбӣ","Батыш","Günbatar","Западный","Western"]]},
+    {n:["Москва вилояти","Moskva viloyati","Мәскеу облысы","Вилояти Маскав","Москва облусу","Moskwa welaýaty","Московская область","Moscow Region"],d:[["Химки","Ximki","Химки","Химки","Химки","Himki","Химки","Khimki"],["Балашиха","Balashixa","Балашиха","Балашиха","Балашиха","Balaşiha","Балашиха","Balashikha"],["Подольск","Podolsk","Подольск","Подольск","Подольск","Podolsk","Подольск","Podolsk"],["Мытищи","Mitishchi","Мытищи","Мытищи","Мытищи","Mytişi","Мытищи","Mytishchi"]]},
+    {n:["Санкт-Петербург","Sankt-Peterburg","Санкт-Петербург","Санкт-Петербург","Санкт-Петербург","Sankt-Peterburg","г. Санкт-Петербург","Saint Petersburg"],d:[["Марказий","Markaziy","Орталық","Марказӣ","Борбордук","Merkezi","Центральный","Central"],["Невский","Nevskiy","Невский","Невский","Невский","Newskiý","Невский","Nevsky"],["Приморский","Primorskiy","Приморский","Приморский","Приморский","Primorskiý","Приморский","Primorsky"]]},
+    {n:["Татаристон Респ.","Tatariston Resp.","Татарстан Респ.","Ҷумҳурии Тотористон","Татарстан Респ.","Tatarstan Resp.","Респ. Татарстан","Rep. of Tatarstan"],d:[["Қозон ш.","Qozon sh.","Қазан қ.","ш. Қазон","Казан ш.","Kazan ş.","г. Казань","Kazan city"],["Набережные Челны","Naberejnie Chelni","Набережные Челны","Набережные Челны","Набережные Челны","Naberežnyýe Çelny","Набережные Челны","Naberezhnye Chelny"]]},
+    {n:["Свердловск вилояти","Sverdlovsk viloyati","Свердловск облысы","Вилояти Свердловск","Свердловск облусу","Swerdlowsk welaýaty","Свердловская область","Sverdlovsk Region"],d:[["Екатеринбург ш.","Yekaterinburg sh.","Екатеринбург қ.","ш. Екатеринбург","Екатеринбург ш.","Ýekaterinburg ş.","г. Екатеринбург","Yekaterinburg city"],["Нижний Тагил","Nijniy Tagil","Нижний Тагил","Нижний Тагил","Нижний Тагил","Nižniý Tagil","Нижний Тагил","Nizhny Tagil"]]},
+    {n:["Новосибирск вилояти","Novosibirsk viloyati","Новосибирск облысы","Вилояти Новосибирск","Новосибирск облусу","Nowosibirsk welaýaty","Новосибирская область","Novosibirsk Region"],d:[["Новосибирск ш.","Novosibirsk sh.","Новосибирск қ.","ш. Новосибирск","Новосибирск ш.","Nowosibirsk ş.","г. Новосибирск","Novosibirsk city"],["Бердск","Berdsk","Бердск","Бердск","Бердск","Berdsk","Бердск","Berdsk"]]},
+    {n:["Краснодар ўлкаси","Krasnodar o'lkasi","Краснодар өлкесі","Кишвари Краснодар","Краснодар крайы","Krasnodar ülkesi","Краснодарский край","Krasnodar Krai"],d:[["Краснодар ш.","Krasnodar sh.","Краснодар қ.","ш. Краснодар","Краснодар ш.","Krasnodar ş.","г. Краснодар","Krasnodar city"],["Сочи ш.","Sochi sh.","Сочи қ.","ш. Сочи","Сочи ш.","Soçi ş.","г. Сочи","Sochi city"]]}
+  ]},
+    kz:{code:"+7",len:10,ph:"701 234 56 78",name:["🇰🇿 Қозоғистон","🇰🇿 Qozog'iston","🇰🇿 Қазақстан","🇰🇿 Қазоқистон","🇰🇿 Казакстан","🇰🇿 Gazagystan","🇰🇿 Казахстан","🇰🇿 Kazakhstan"],regions:[
+    {n:["Остона шаҳри","Ostona shahri","Астана қаласы","ш. Остона","Астана шаары","Astana şäheri","г. Астана","Astana City"],d:[["Олмаота тумани","Olmaota tumani","Алматы ауданы","н. Алмати","Алматы району","Almaty etraby","Алматинский р-н","Almaty District"],["Есил тумани","Yesil tumani","Есіл ауданы","н. Есил","Есил району","Ýesil etraby","Есильский р-н","Yesil District"]]},
+    {n:["Олмаота шаҳри","Olmaota shahri","Алматы қаласы","ш. Алмати","Алматы шаары","Almaty şäheri","г. Алматы","Almaty City"],d:[["Медеу тумани","Medeu tumani","Медеу ауданы","н. Медеу","Медеу району","Medeu etraby","Медеуский р-н","Medeu District"],["Бостандиқ тумани","Bostandiq tumani","Бостандық ауданы","н. Бостандик","Бостандык району","Bostandyk etraby","Бостандыкский р-н","Bostandyk District"]]},
+    {n:["Чимкент шаҳри","Chimkent shahri","Шымкент қаласы","ш. Чимкент","Шымкент шаары","Çimkent şäheri","г. Шымкент","Shymkent City"],d:[["Абай тумани","Abay tumani","Абай ауданы","н. Абай","Абай району","Abaý etraby","Абайский р-н","Abay District"],["Қаратау тумани","Qaratau tumani","Қаратау ауданы","н. Каратау","Каратау району","Garadag etraby","Каратауский р-н","Karatau District"]]},
+    {n:["Туркистон вилояти","Turkiston viloyati","Түркістан облысы","Вилояти Туркистон","Түркстан облусу","Türküstan welaýaty","Туркестанская область","Turkistan Region"],d:[["Туркистон ш.","Turkiston sh.","Түркістан қ.","ш. Туркистон","Түркстан ш.","Türküstan ş.","г. Туркестан","Turkistan city"],["Сариоғоч","Sariog'och","Сарыағаш","Сариоғоч","Сарыагаш","Saryagaç","Сарыагашский","Saryagash"]]}
+  ]},
+  kg:{code:"+996",len:9,ph:"555 123 456",name:["🇰🇬 Қирғизистон","🇰🇬 Qirg'iziston","🇰🇬 Қырғызстан","🇰🇬 Қирғизистон","🇰🇬 Кыргызстан","🇰🇬 Gyrgyzystan","🇰🇬 Кыргызстан","🇰🇬 Kyrgyzstan"],regions:[
+    {n:["Бишкек шаҳри","Bishkek shahri","Бішкек қаласы","ш. Бишкек","Бишкек шаары","Bişkek şäheri","г. Бишкек","Bishkek City"],d:[["Ленин тумани","Lenin tumani","Ленин ауданы","н. Ленин","Ленин району","Lenin etraby","Ленинский р-н","Lenin District"],["Октябрь тумани","Oktyabr tumani","Октябрь ауданы","н. Октябр","Октябрь району","Oktýabr etraby","Октябрьский р-н","Oktyabr District"]]},
+    {n:["Ўш шаҳри","O'sh shahri","Ош қаласы","ш. Ӯш","Ош шаары","Oş şäheri","г. Ош","Osh City"],d:[["Марказий","Markaziy","Орталық","Марказӣ","Борбордук","Merkezi","Центральный","Central"],["Аравон","Aravon","Араван","Аравон","Араван","Arawan","Араванский","Aravan"]]},
+    {n:["Жалолобод вилояти","Jalolobod viloyati","Жалалабат облысы","Вилояти Ҷалолобод","Жалал-Абад облусу","Jelalabat welaýaty","Джалал-Абадская обл.","Jalal-Abad Region"],d:[["Жалолобод ш.","Jalolobod sh.","Жалалабат қ.","ш. Ҷалолобод","Жалал-Абад ш.","Jelalabat ş.","г. Джалал-Абад","Jalal-Abad city"],["Сузоқ","Suzoq","Сузақ","Сузоқ","Сузак","Suzak","Сузакский","Suzak"]]}
+  ]},
+  tj:{code:"+992",len:9,ph:"90 123 45 67",name:["🇹🇯 Тожикистон","🇹🇯 Tojikiston","🇹🇯 Тәжікстан","🇹🇯 Тоҷикистон","🇹🇯 Тажикстан","🇹🇯 Täjigistan","🇹🇯 Таджикистан","🇹🇯 Tajikistan"],regions:[
+    {n:["Душанбе шаҳри","Dushanbe shahri","Душанбе қаласы","ш. Душанбе","Душанбе шаары","Duşenbe şäheri","г. Душанбе","Dushanbe City"],d:[["Фирдавсий","Firdavsiy","Фирдоуси","Фирдавсӣ","Фирдоуси","Firdöwsi","Фирдавси","Firdavsi"],["Сино","Sino","Сино","Сино","Сино","Sino","Сино","Sino"]]},
+    {n:["Суғд вилояти","Sug'd viloyati","Соғды облысы","Вилояти Суғд","Согд облусу","Sogd welaýaty","Согдийская область","Sughd Region"],d:[["Хўжанд ш.","Xo'jand sh.","Худжанд қ.","ш. Хуҷанд","Худжанд ш.","Hojent ş.","г. Худжанд","Khujand city"],["Панжакент","Panjakent","Пенджикент","Панҷакент","Пенджикент","Penjikent","Пенджикент","Panjakent"]]},
+    {n:["Хатлон вилояти","Xatlon viloyati","Хатлон облысы","Вилояти Хатлон","Хатлон облусу","Hatlon welaýaty","Хатлонская область","Khatlon Region"],d:[["Бохтар ш.","Boxtar sh.","Бохтар қ.","ш. Бохтар","Бохтар ш.","Bohtar ş.","г. Бохтар","Bokhtar city"],["Кўлоб ш.","Ko'lob sh.","Куляб қ.","ш. Кӯлоб","Куляб ш.","Kulýab ş.","г. Куляб","Kulob city"]]}
+  ]},
+  tm:{code:"+993",len:8,ph:"65 12 34 56",name:["🇹🇲 Туркманистон","🇹🇲 Turkmaniston","🇹🇲 Түрікменстан","🇹🇲 Туркманистон","🇹🇲 Түркмөнстан","🇹🇲 Türkmenistan","🇹🇲 Туркменистан","🇹🇲 Turkmenistan"],regions:[
+    {n:["Ашхобод шаҳри","Ashxobod shahri","Ашхабад қаласы","ш. Ишқобод","Ашхабад шаары","Aşgabat şäheri","г. Ашхабад","Ashgabat City"],d:[["Беркарарлик","Berkararlik","Беркарарлық","Беркарарлик","Беркарарлык","Berkararlyk","Беркарарлыкский","Berkararlyk"],["Кўпетдоғ","Ko'petdog'","Көпетдағ","Кӯпетдоғ","Копетдаг","Köpetdag","Копетдагский","Kopetdag"]]},
+    {n:["Мари вилояти","Mari viloyati","Мары облысы","Вилояти Марв","Мары облусу","Mary welaýaty","Марыйский велаят","Mary Region"],d:[["Мари ш.","Mari sh.","Мары қ.","ш. Марв","Мары ш.","Mary ş.","г. Мары","Mary city"],["Байрамали","Bayramali","Байрамалы","Байрамалӣ","Байрамалы","Baýramaly","Байрамали","Bayramaly"]]},
+    {n:["Лебап вилояти","Lebap viloyati","Лебап облысы","Вилояти Лебап","Лебап облусу","Lebap welaýaty","Лебапский велаят","Lebap Region"],d:[["Туркманобод ш.","Turkmanobod sh.","Түрікменабат қ.","ш. Туркманобод","Түркмөнабат ш.","Türkmenabat ş.","г. Туркменабад","Turkmenabat city"],["Керки","Kerki","Керкі","Керкӣ","Керки","Kerki","Керки","Kerki"]]}
+  ]}
+};
+  const dict={
+  uz_cyrl:{sub:"Халқаро билим беллашуви",regTitle:"Рўйхатдан ўтиш",phName:"Исмингиз ва фамилиянгиз",selReg:"Вилоятингизни танланг",selDist:"Туманингизни танланг",phRef:"Реферал код (масалан: US0000001 ёки VIP)",regBtn:"Бошлаш",refTitle:"🎁 Ҳар бир таклиф қилинган дўст учун +15 та савол!",refDesc:"Нечта дўст таклиф қилсангиз, ҳар бири учун +15 та қўшимча савол қўшилади (+{n} та савол)",refBtn:"📤 Реферал кодимни улашиш",limLbl:"Бугунги саволлар:",playBtn:"🔥 Савол-жавобни бошлаш",doneBtn:"✅ Бугунги саволлар тугади",sec:"сек",extraSec:"қўшимча",okMsg:"✔ Тўғри! +10",errMsg:"✖ Нотўғри!",timeMsg:"✖ Вақт тугади!",cheatMsg:"⚠️ Иловадан чиқилди! 0 балл!",winTitle:"🏆 Жонли Рейтинг",navGame:"⏳ Ўйин",navWin:"🏆 Рейтинг",ball:"балл",fillErr:"Барча майдонларни тўлдиринг!",badPhone:"❌ Тармоқда мавжуд бўлмаган телефон рақам!",admTitle:"👑 АДМИН ПАНЕЛЬ",vipTitle:"👑 АДМИН VIP РЕФЕРАЛИ (ЧЕКСИЗ)",vipCntLbl:"VIP коди орқали кирганлар:",vipBtn:"📤 VIP реферал кодини улашиш",admBack:"⬅ Орқага",admTotalLbl:"👥 ЖАМИ РЎЙХАТДАН ЎТГАНЛАР",refLbl:"Реферал код",invLbl:"Таклифлар"},
+  uz_latn:{sub:"Xalqaro bilim bellashuvi",regTitle:"Ro'yxatdan o'tish",phName:"Ismingiz va familiyangiz",selReg:"Viloyatingizni tanlang",selDist:"Tumaningizni tanlang",phRef:"Referal kod (masalan: US0000001 yoki VIP)",regBtn:"Boshlash",refTitle:"🎁 Har bir taklif qilingan do'st uchun +15 ta savol!",refDesc:"Nechta do'st taklif qilsangiz, har biri uchun +15 ta qo'shimcha savol qo'shiladi (+{n} ta savol)",refBtn:"📤 Referal kodimni ulashish",limLbl:"Bugungi savollar:",playBtn:"🔥 Savol-javobni boshlash",doneBtn:"✅ Bugungi savollar tugadi",sec:"soniya",extraSec:"qo'shimcha",okMsg:"✔ To'g'ri! +10",errMsg:"✖ Noto'g'ri!",timeMsg:"✖ Vaqt tugadi!",cheatMsg:"⚠️ Ilovadan chiqildi! 0 ball!",winTitle:"🏆 Jonli Reyting",navGame:"⏳ O'yin",navWin:"🏆 Reyting",ball:"ball",fillErr:"Barcha maydonlarni to'ldiring!",badPhone:"❌ Tarmoqda mavjud bo'lmagan telefon raqam!",admTitle:"👑 ADMIN PANEL",vipTitle:"👑 ADMIN VIP REFERALI (CHEKSIZ)",vipCntLbl:"VIP kodi orqali kirganlar:",vipBtn:"📤 VIP referal kodini ulashish",admBack:"⬅ Orqaga",admTotalLbl:"👥 JAMI RO'YXATDAN O'TGANLAR",refLbl:"Referal kod",invLbl:"Takliflar"},
+  kk:{sub:"Халықаралық білім сайысы",regTitle:"Тіркелу",phName:"Аты-жөніңіз",selReg:"Облысты таңдаңыз",selDist:"Ауданды таңдаңыз",phRef:"Реферал код (мысалы: US0000001 немесе VIP)",regBtn:"Бастау",refTitle:"🎁 Шақырылған әр дос үшін +15 сұрақ!",refDesc:"Қанша дос шақырсаңыз, әрқайсысы үшін +15 қосымша сұрақ қосылады (+{n} сұрақ)",refBtn:"📤 Реферал кодыммен бөлісу",limLbl:"Бүгінгі сұрақтар:",playBtn:"🔥 Сұрақ-жауапты бастау",doneBtn:"✅ Бүгінгі сұрақтар аяқталды",sec:"сек",extraSec:"қосымша",okMsg:"✔ Дұрыс! +10",errMsg:"✖ Қате!",timeMsg:"✖ Уақыт бітті!",cheatMsg:"⚠️ Қолданбадан шықтыңыз! 0 ұпай!",winTitle:"🏆 Тікелей Рейтинг",navGame:"⏳ Ойын",navWin:"🏆 Рейтинг",ball:"ұпай",fillErr:"Барлық өрістерді толтырыңыз!",badPhone:"❌ Желіде жоқ телефон нөмірі!",admTitle:"👑 АДМИН ПАНЕЛЬ",vipTitle:"👑 АДМИН VIP РЕФЕРАЛЫ (ШЕКСІЗ)",vipCntLbl:"VIP кодымен кіргендер:",vipBtn:"📤 VIP кодпен бөлісу",admBack:"⬅ Артқа",admTotalLbl:"👥 БАРЛЫҚ ТІРКЕЛГЕНДЕР",refLbl:"Реферал код",invLbl:"Шақырулар"},
+  tg:{sub:"Озмуни байналмилалии дониш",regTitle:"Бақайдгирӣ",phName:"Ном ва насаб",selReg:"Вилоятро интихоб кунед",selDist:"Ноҳияро интихоб кунед",phRef:"Рамзи рефералӣ (масалан: US0000001 ё VIP)",regBtn:"Оғоз",refTitle:"🎁 Барои ҳар як дӯсти даъватшуда +15 савол!",refDesc:"Чанд дӯст даъват кунед, барои ҳар кадомаш +15 саволи иловагӣ мешавад (+{n} савол)",refBtn:"📤 Мубодилаи рамзи рефералӣ",limLbl:"Саволҳои имрӯза:",playBtn:"🔥 Оғози саволу ҷавоб",doneBtn:"✅ Саволҳои имрӯза тамом шуданд",sec:"сон",extraSec:"иловагӣ",okMsg:"✔ Дуруст! +10",errMsg:"✖ Нодуруст!",timeMsg:"✖ Вақт тамом шуд!",cheatMsg:"⚠️ Аз барнома баромадед! 0 хол!",winTitle:"🏆 Рейтинги зинда",navGame:"⏳ Бозӣ",navWin:"🏆 Рейтинг",ball:"хол",fillErr:"Ҳамаи майдонҳоро пур кунед!",badPhone:"❌ Рақами телефон дар шабака мавҷуд нест!",admTitle:"👑 ПАНЕЛИ АДМИН",vipTitle:"👑 РЕФЕРАЛИ VIP АДМИН (БЕМАҲДУД)",vipCntLbl:"Бо рамзи VIP воридшудагон:",vipBtn:"📤 Мубодилаи рамзи VIP",admBack:"⬅ Ба қафо",admTotalLbl:"👥 ҲАМАГИИ БАҚАЙДГИРИФТАШУДАГОН",refLbl:"Рамзи рефералӣ",invLbl:"Даъватҳо"},
+  ky:{sub:"Эл аралык билим таймашы",regTitle:"Каттоо",phName:"Аты-жөнүңүз",selReg:"Облусту тандаңыз",selDist:"Районду тандаңыз",phRef:"Реферал код (мисалы: US0000001 же VIP)",regBtn:"Баштоо",refTitle:"🎁 Чакырылган ар бир дос үчүн +15 суроо!",refDesc:"Канча дос чакырсаңыз, ар бири үчүн +15 кошумча суроо кошулат (+{n} суроо)",refBtn:"📤 Реферал кодумду бөлүшүү",limLbl:"Бүгүнкү суроолор:",playBtn:"🔥 Суроо-жоопту баштоо",doneBtn:"✅ Бүгүнкү суроолор бүттү",sec:"сек",extraSec:"кошумча",okMsg:"✔ Туура! +10",errMsg:"✖ Туура эмес!",timeMsg:"✖ Убакыт бүттү!",cheatMsg:"⚠️ Тиркемеден чыктыңыз! 0 упай!",winTitle:"🏆 Түз Рейтинг",navGame:"⏳ Оюн",navWin:"🏆 Рейтинг",ball:"упай",fillErr:"Бардык талааларды толтуруңуз!",badPhone:"❌ Тармакта жок телефон номери!",admTitle:"👑 АДМИН ПАНЕЛЬ",vipTitle:"👑 АДМИН VIP РЕФЕРАЛЫ (ЧЕКСИЗ)",vipCntLbl:"VIP коду менен киргендер:",vipBtn:"📤 VIP кодду бөлүшүү",admBack:"⬅ Артка",admTotalLbl:"👥 ЖАЛПЫ КАТТАЛГАНДАР",refLbl:"Реферал код",invLbl:"Чакыруулар"},
+  tk:{sub:"Halkara bilim bäsleşigi",regTitle:"Hasaba alyş",phName:"Adyňyz we familiýaňyz",selReg:"Welaýaty saýlaň",selDist:"Etraby saýlaň",phRef:"Referal kod (mysal: US0000001 ýa-da VIP)",regBtn:"Başlamak",refTitle:"🎁 Çagyrylan her dost üçin +15 sorag!",refDesc:"Näçe dost çagyrsaňyz, her biri üçin +15 goşmaça sorag goşular (+{n} sorag)",refBtn:"📤 Referal kodymy paýlaşmak",limLbl:"Şu günki soraglar:",playBtn:"🔥 Sorag-jogaby başlamak",doneBtn:"✅ Şu günki soraglar gutardy",sec:"sek",extraSec:"goşmaça",okMsg:"✔ Dogry! +10",errMsg:"✖ Nädogry!",timeMsg:"✖ Wagt gutardy!",cheatMsg:"⚠️ Programmadan çykdyňyz! 0 bal!",winTitle:"🏆 Janly Reýting",navGame:"⏳ Oýun",navWin:"🏆 Reýting",ball:"bal",fillErr:"Ähli öýjükleri dolduryň!",badPhone:"❌ Ulgamda ýok telefon belgisi!",admTitle:"👑 ADMIN PANEL",vipTitle:"👑 ADMIN VIP REFERALY (ÇÄKSIZ)",vipCntLbl:"VIP kody bilen girenler:",vipBtn:"📤 VIP kody paýlaşmak",admBack:"⬅ Yza",admTotalLbl:"👥 JEMI HASABA ALNANLAR",refLbl:"Referal kod",invLbl:"Çakylyklar"},
+  ru:{sub:"Международная олимпиада знаний",regTitle:"Регистрация",phName:"Имя и фамилия",selReg:"Выберите регион",selDist:"Выберите район/город",phRef:"Реферальный код (напр.: US0000001 или VIP)",regBtn:"Начать",refTitle:"🎁 За каждого приглашённого друга +15 вопросов!",refDesc:"Сколько друзей пригласите, за каждого добавится +15 вопросов (+{n} вопросов)",refBtn:"📤 Поделиться реферальным кодом",limLbl:"Вопросы на сегодня:",playBtn:"🔥 Начать викторину",doneBtn:"✅ Вопросы на сегодня завершены",sec:"сек",extraSec:"доп.",okMsg:"✔ Верно! +10",errMsg:"✖ Неверно!",timeMsg:"✖ Время вышло!",cheatMsg:"⚠️ Выход из игры! 0 баллов!",winTitle:"🏆 Живой рейтинг",navGame:"⏳ Игра",navWin:"🏆 Рейтинг",ball:"балл",fillErr:"Заполните все поля!",badPhone:"❌ Несуществующий номер телефона!",admTitle:"👑 АДМИН ПАНЕЛЬ",vipTitle:"👑 VIP РЕФЕРАЛ АДМИНА (БЕЗЛИМИТ)",vipCntLbl:"Вошли по коду VIP:",vipBtn:"📤 Поделиться VIP кодом",admBack:"⬅ Назад",admTotalLbl:"👥 ВСЕГО ЗАРЕГИСТРИРОВАНО",refLbl:"Реферальный код",invLbl:"Приглашения"},
+  en:{sub:"International Knowledge Olympiad",regTitle:"Registration",phName:"Full Name",selReg:"Select region",selDist:"Select district/city",phRef:"Referral code (e.g. US0000001 or VIP)",regBtn:"Start",refTitle:"🎁 +15 extra questions for every invited friend!",refDesc:"For every friend you invite, +15 extra questions are added (+{n} questions)",refBtn:"📤 Share my referral code",limLbl:"Today's questions:",playBtn:"🔥 Start Quiz",doneBtn:"✅ Today's questions completed",sec:"sec",extraSec:"extra",okMsg:"✔ Correct! +10",errMsg:"✖ Wrong!",timeMsg:"✖ Time's up!",cheatMsg:"⚠️ Left app! 0 pts!",winTitle:"🏆 Live Leaderboard",navGame:"⏳ Game",navWin:"🏆 Ranking",ball:"pts",fillErr:"Please fill all fields!",badPhone:"❌ Invalid phone number!",admTitle:"👑 ADMIN PANEL",vipTitle:"👑 ADMIN VIP REFERRAL (UNLIMITED)",vipCntLbl:"Joined with VIP code:",vipBtn:"📤 Share VIP referral code",admBack:"⬅ Back",admTotalLbl:"👥 TOTAL REGISTERED USERS",refLbl:"Referral code",invLbl:"Invites"}
+};
+  const qBank={
+  uz_cyrl:[
+    {q:"Амир Темур туғилган йил ва жой?",opts:["A) 1336, Хўжа Илғор","B) 1340, Самарқанд","C) 1370, Бухоро","D) 1325, Термиз","E) 1350, Хива"],k:0},{q:"«Ўткан кунлар» романи муаллифи ким?",opts:["A) Чўлпон","B) Абдулла Қодирий","C) Ойбек","D) Ғафур Ғулом","E) Фитрат"],k:1},{q:"«Шум бола» фильмидаги бош қаҳрамон исми?",opts:["A) Отабек","B) Қоравой","C) Ёдгор","D) Алишер","E) Ботир"],k:1},{q:"«Маҳаллада дув-дув гап» фильми режиссёри ким?",opts:["A) Шуҳрат Аббосов","B) Комил Ёрматов","C) Йўлдош Аъзамов","D) Латиф Файзиев","E) Элёр Эшмуҳамедов"],k:0},{q:"«Хамса» асари нечта достондан иборат?",opts:["A) 3 та","B) 4 та","C) 5 та","D) 6 та","E) 7 та"],k:2},{q:"Регистон майдонидаги энг қадимий мадраса?",opts:["A) Шердор","B) Тиллакори","C) Улуғбек","D) Кўкалдош","E) Мири Араб"],k:2},{q:"Қуръони Карим нечта сурадан иборат?",opts:["A) 99 та","B) 110 та","C) 114 та","D) 120 та","E) 124 та"],k:2},{q:"«Ал-Жабр» асари муаллифи ким?",opts:["A) Ибн Сино","B) Ал-Хоразмий","C) Беруний","D) Фарғоний","E) Улуғбек"],k:1},{q:"Ёруғликнинг вакуумдаги тезлиги?",opts:["A) 150 000 км/с","B) 200 000 км/с","C) 300 000 км/с","D) 400 000 км/с","E) 500 000 км/с"],k:2},{q:"Дунёдаги энг узун дарё қайси?",opts:["A) Амазонка","B) Нил","C) Сирдарё","D) Янцзи","E) Миссисипи"],k:1},{q:"Инсон танасидаги энг катта ички аъзо?",opts:["A) Юрак","B) Ўпка","C) Жигар","D) Буйрак","E) Ошқозон"],k:2},{q:"Ички ёнув двигателида 1 от кучи неча Ватт?",opts:["A) 550 Вт","B) 735.5 Вт","C) 850 Вт","D) 1000 Вт","E) 1200 Вт"],k:1},{q:"Футбол бўйича илк Жаҳон чемпионати қачон ўтган?",opts:["A) 1924 йил","B) 1930 йил","C) 1934 йил","D) 1938 йил","E) 1950 йил"],k:1},{q:"«Иван Васильевич касбини ўзгартиради» фильми режиссёри?",opts:["A) Эльдар Рязанов","B) Леонид Гайдай","C) Георгий Данелия","D) Никита Михалков","E) Владимир Меньшов"],k:1},{q:"«Титаник» (1997) фильми режиссёри ким?",opts:["A) Стивен Спилберг","B) Жеймс Кэмерон","C) Кристофер Нолан","D) Мартин Скорсезе","E) Ридли Скотт"],k:1}
+  ],
+  uz_latn:[
+    {q:"Amir Temur tug'ilgan yil va joy?",opts:["A) 1336, Xo'ja Ilg'or","B) 1340, Samarqand","C) 1370, Buxoro","D) 1325, Termiz","E) 1350, Xiva"],k:0},{q:"«O'tkan kunlar» romani muallifi kim?",opts:["A) Cho'lpon","B) Abdulla Qodiriy","C) Oybek","D) G'afur G'ulom","E) Fitrat"],k:1},{q:"«Shum bola» filmidagi bosh qahramon ismi?",opts:["A) Otabek","B) Qoravoy","C) Yodgor","D) Alisher","E) Botir"],k:1},{q:"«Mahallada duv-duv gap» filmi rejissyori kim?",opts:["A) Shuhrat Abbosov","B) Komil Yormatov","C) Yo'ldosh A'zamov","D) Latif Fayziyev","E) Elyor Eshmuhamedov"],k:0},{q:"«Xamsa» asari nechta dostondan iborat?",opts:["A) 3 ta","B) 4 ta","C) 5 ta","D) 6 ta","E) 7 ta"],k:2},{q:"Registon maydonidagi eng qadimiy madrasa?",opts:["A) Sherdor","B) Tillakori","C) Ulug'bek","D) Ko'kaldosh","E) Miri Arab"],k:2},{q:"Qur'oni Karim nechta suradan iborat?",opts:["A) 99 ta","B) 110 ta","C) 114 ta","D) 120 ta","E) 124 ta"],k:2},{q:"«Al-Jabr» asari muallifi kim?",opts:["A) Ibn Sino","B) Al-Xorazmiy","C) Beruniy","D) Farg'oniy","E) Ulug'bek"],k:1},{q:"Yorug'likning vakuumdagi tezligi?",opts:["A) 150 000 km/s","B) 200 000 km/s","C) 300 000 km/s","D) 400 000 km/s","E) 500 000 km/s"],k:2},{q:"Dunyodagi eng uzun daryo qaysi?",opts:["A) Amazonka","B) Nil","C) Sirdaryo","D) Yanszi","E) Missisipi"],k:1},{q:"Inson tanasidagi eng katta ichki a'zo?",opts:["A) Yurak","B) O'pka","C) Jigar","D) Buyrak","E) Oshqozon"],k:2},{q:"Ichki yonuv dvigatelida 1 ot kuchi necha Vatt?",opts:["A) 550 Vt","B) 735.5 Vt","C) 850 Vt","D) 1000 Vt","E) 1200 Vt"],k:1},{q:"Futbol bo'yicha ilk Jahon chempionati qachon o'tgan?",opts:["A) 1924 yil","B) 1930 yil","C) 1934 yil","D) 1938 yil","E) 1950 yil"],k:1},{q:"«Ivan Vasilyevich kasbini o'zgartiradi» filmi rejissyori?",opts:["A) Eldar Ryazanov","B) Leonid Gayday","C) Georgiy Daneliya","D) Nikita Mixalkov","E) Vladimir Menshov"],k:1},{q:"«Titanik» (1997) filmi rejissyori kim?",opts:["A) Stiven Spilberg","B) Jeyms Kemeron","C) Kristofer Nolan","D) Martin Skorseze","E) Ridli Skott"],k:1}
+  ],
+  kk:[
+    {q:"Қазақ хандығы қай жылы құрылды?",opts:["A) 1450 ж.","B) 1465 ж.","C) 1480 ж.","D) 1500 ж.","E) 1511 ж."],k:1},{q:"«Абай жолы» роман-эпопеясының авторы?",opts:["A) Сәкен Сейфуллин","B) Мұхтар Әуезов","C) Бейімбет Майлин","D) Ілияс Жансүгіров","E) Ғабит Мүсірепов"],k:1},{q:"«Қыз Жібек» (1970) фильмінің режиссері кім?",opts:["A) Шәкен Айманов","B) Сұлтан Қожықов","C) Мәжит Бегалин","D) Абдолла Қарсақбаев","E) Сатыбалды Нарымбетов"],k:1},{q:"«Менің атым Қожа» фильмінің режиссері?",opts:["A) Абдолла Қарсақбаев","B) Шәкен Айманов","C) Ермек Тұрсынов","D) Ақан Сатаев","E) Рүстем Әбдірашев"],k:0},{q:"Қожа Ахмет Ясауи кесенесі қай қалада?",opts:["A) Тараз","B) Түркістан","C) Отырар","D) Сайрам","E) Шымкент"],k:1},{q:"Қазақтың тұңғыш ғарышкері кім?",opts:["A) Талғат Мұсабаев","B) Тоқтар Әубәкіров","C) Айдын Айымбетов","D) Юрий Гагарин","E) Алексей Леонов"],k:1},{q:"Құран Кәрімде неше сүре бар?",opts:["A) 99","B) 110","C) 114","D) 120","E) 124"],k:2},{q:"Жарықтың вакуумдағы жылдамдығы?",opts:["A) 150 000 км/с","B) 200 000 км/с","C) 300 000 км/с","D) 400 000 км/с","E) 500 000 км/с"],k:2},{q:"Әлемдегі ең ұзын өзен?",opts:["A) Амазонка","B) Ніл","C) Ертіс","D) Янцзы","E) Миссисипи"],k:1},{q:"Адам ағзасындағы ең үлкен ішкі мүше?",opts:["A) Жүрек","B) Өкпе","C) Бауыр","D) Бүйрек","E) Асқазан"],k:2},{q:"Алғашқы футболдан Әлем чемпионаты қашан өтті?",opts:["A) 1924","B) 1930","C) 1934","D) 1938","E) 1950"],k:1},{q:"«Алтын адам» қай қорғаннан табылды?",opts:["A) Берел","B) Есік","C) Шілікті","D) Бесшатыр","E) Тасмола"],k:1},{q:"1 байтта неше бит бар?",opts:["A) 2","B) 4","C) 8","D) 16","E) 32"],k:2},{q:"«Көшпенділер» тарихи фильмі қашан шықты?",opts:["A) 2001","B) 2005","C) 2010","D) 2015","E) 2018"],k:1},{q:"«Титаник» (1997) фильмінің режиссері?",opts:["A) Стивен Спилберг","B) Джеймс Кэмерон","C) Кристофер Нолан","D) Ридли Скотт","E) Питер Джексон"],k:1}
+  ],
+  tg:[
+    {q:"Асосгузори давлати Сомониён кист?",opts:["A) Исмоили Сомонӣ","B) Рӯдакӣ","C) Фирдавсӣ","D) Ибни Сино","E) Умари Хайём"],k:0},{q:"Муаллифи «Шоҳнома»-и безавол кист?",opts:["A) Саъдӣ","B) Ҳофиз","C) Абулқосими Фирдавсӣ","D) Ҷомӣ","E) Рӯдакӣ"],k:2},{q:"Филми таърихии «Қисмати шоир» дар бораи кист?",opts:["A) Рӯдакӣ","B) Фирдавсӣ","C) Ибни Сино","D) Айнӣ","E) Турсунзода"],k:0},{q:"Муаллифи китоби «Ал-Қонун фи-т-тиб» кист?",opts:["A) Беруни","B) Ал-Хоразмӣ","C) Абӯалӣ ибни Сино","D) Розӣ","E) Форобӣ"],k:2},{q:"Пойтахти Тоҷикистон кадом шаҳр аст?",opts:["A) Хуҷанд","B) Душанбе","C) Бохтар","D) Кӯлоб","E) Панҷакент"],k:1},{q:"Қуръони Карим аз чанд сура иборат аст?",opts:["A) 99","B) 110","C) 114","D) 120","E) 124"],k:2},{q:"Суръати рӯшноӣ дар вакуум чанд аст?",opts:["A) 150 000 км/с","B) 200 000 км/с","C) 300 000 км/с","D) 400 000 км/с","E) 500 000 км/с"],k:2},{q:"Дарозтарин дарёи ҷаҳон кадом аст?",opts:["A) Амазонка","B) Нил","C) Сирдарё","D) Янтсзи","E) Миссисипи"],k:1},{q:"Калонтарин узви дарунии инсон?",opts:["A) Дил","B) Шуш","C) Ҷигар","D) Гурда","E) Меъда"],k:2},{q:"Аввалин Чемпионати ҷаҳон оид ба футбол кай баргузор шуд?",opts:["A) 1924","B) 1930","C) 1934","D) 1938","E) 1950"],k:1},{q:"Муаллифи «Ғуломон» ва «Ёддоштҳо» кист?",opts:["A) Садриддин Айнӣ","B) Мирзо Турсунзода","C) Лоиқ Шералӣ","D) Бозор Собир","E) Сотим Улуғзода"],k:0},{q:"1 байт чанд бит аст?",opts:["A) 2","B) 4","C) 8","D) 16","E) 32"],k:2},{q:"Филми «Рустам ва Сӯҳроб» аз рӯи кадом асар сохта шудааст?",opts:["A) Шоҳнома","B) Хамса","C) Гулистон","D) Бӯстон","E) Маснавӣ"],k:0},{q:"Баландтарин қуллаи ҷаҳон?",opts:["A) Элбрус","B) Эверест","C) Килиманҷаро","D) Монблан","E) Исмоили Сомонӣ"],k:1},{q:"Коргардони филми «Титаник» (1997)?",opts:["A) Стивен Спилберг","B) Ҷеймс Кэмерон","C) Кристофер Нолан","D) Ридли Скотт","E) Мартин Скорсезе"],k:1}
+  ],
+  ky:[
+    {q:"«Манас» эпосу канча бөлүктөн турат?",opts:["A) 2","B) 3","C) 4","D) 5","E) 6"],k:1},{q:"«Жамийла» повестинин автору ким?",opts:["A) Чыңгыз Айтматов","B) Түгөлбай Сыдыкбеков","C) Алыкул Осмонов","D) Токтогул Сатылганов","E) Касымалы Жантөшев"],k:0},{q:"«Курманжан Датка» (2014) тарыхый фильминин режиссеру?",opts:["A) Садык Шер-Нияз","B) Төлөмүш Океев","C) Болот Шамшиев","D) Актан Арым Кубат","E) Эрнест Абдыжапаров"],k:0},{q:"«Ак кеме» фильминин режиссеру ким?",opts:["A) Болот Шамшиев","B) Төлөмүш Океев","C) Садык Шер-Нияз","D) Геннадий Базаров","E) Дооронбек Садырбаев"],k:0},{q:"Бурана мунарасы кайсы шаардын жанында?",opts:["A) Ош","B) Токмок","C) Каракол","D) Нарын","E) Талас"],k:1},{q:"Куранда канча сүрө бар?",opts:["A) 99","B) 110","C) 114","D) 120","E) 124"],k:2},{q:"Жарыктын вакуумдагы ылдамдыгы?",opts:["A) 150 000 км/с","B) 200 000 км/с","C) 300 000 км/с","D) 400 000 км/с","E) 500 000 км/с"],k:2},{q:"Дүйнөдөгү эң узун дарыя?",opts:["A) Амазонка","B) Нил","C) Нарын","D) Янцзы","E) Миссисипи"],k:1},{q:"Адамдын эң чоң ички органы?",opts:["A) Жүрөк","B) Өпкө","C) Боор","D) Бөйрөк","E) Ашказан"],k:2},{q:"Футбол боюнча биринчи Дүйнө чемпионаты качан өткөн?",opts:["A) 1924","B) 1930","C) 1934","D) 1938","E) 1950"],k:1},{q:"Ысык-Көлдүн тереңдиги канча метр?",opts:["A) 450 м","B) 550 м","C) 668 м","D) 750 м","E) 820 м"],k:2},{q:"1 байтта канча бит бар?",opts:["A) 2","B) 4","C) 8","D) 16","E) 32"],k:2},{q:"Сулайман-Тоо кайсы шаарда жайгашкан?",opts:["A) Бишкек","B) Ош","C) Жалал-Абад","D) Баткен","E) Кант"],k:1},{q:"Дүйнөдөгү эң бийик чоку?",opts:["A) Эльбрус","B) Эверест","C) Килиманжаро","D) Жеңиш","E) Ленин"],k:1},{q:"«Титаник» (1997) фильминин режиссеру?",opts:["A) Стивен Спилберг","B) Джеймс Кэмерон","C) Кристофер Нолан","D) Ридли Скотт","E) Питер Джексон"],k:1}
+  ],
+  tk:[
+    {q:"Türkmen klassyk şahyry Magtymguly Pyragy haçan doguldy?",opts:["A) 1724","B) 1733","C) 1750","D) 1765","E) 1780"],k:0},{q:"«Görogly» eposy näçe şahadan ybarat?",opts:["A) 8","B) 10","C) 12","D) 15","E) 20"],k:2},{q:"«Aýgytly ädim» taryhy romanynyň awtory kim?",opts:["A) Berdi Kerbabaýew","B) Beki Seýtäkow","C) Hydyr Derýaýew","D) Gurbannazar Ezizow","E) Kerim Gurbannepesow"],k:0},{q:"«Şükür bagşy» filminiň režissýory kim?",opts:["A) Bulat Mansurow","B) Alty Garlyýew","C) Hojaguly Narlyýew","D) Halmämmet Kakabaýew","E) Saparmuhammet Jallyýew"],k:0},{q:"Gadymy Merw şäheri haýsy welaýatda ýerleşýär?",opts:["A) Ahal","B) Mary","C) Lebap","D) Daşoguz","E) Balkan"],k:1},{q:"Gurhany Kerimde näçe süre bar?",opts:["A) 99","B) 110","C) 114","D) 120","E) 124"],k:2},{q:"Ýagtylygyň wakuumdaky tizligi?",opts:["A) 150 000 km/s","B) 200 000 km/s","C) 300 000 km/s","D) 400 000 km/s","E) 500 000 km/s"],k:2},{q:"Dünýäniň iň uzyn derýasy?",opts:["A) Amazonka","B) Nil","C) Amyderýa","D) Ýanszy","E) Missisipi"],k:1},{q:"Ynsan bedeniniň iň uly içki organy?",opts:["A) Ýürek","B) Öýken","C) Bagyr","D) Böwrek","E) Aşgazan"],k:2},{q:"Futbol boýunça ilkinji Dünýä çempionaty haçan geçirildi?",opts:["A) 1924","B) 1930","C) 1934","D) 1938","E) 1950"],k:1},{q:"Türkmenistanyň paýtagty haýsy şäher?",opts:["A) Mary","B) Aşgabat","C) Türkmenabat","D) Daşoguz","E) Balkanabat"],k:1},{q:"1 baýt näçe bit?",opts:["A) 2","B) 4","C) 8","D) 16","E) 32"],k:2},{q:"«Gelin» (1972) filminiň režissýory kim?",opts:["A) Hojaguly Narlyýew","B) Bulat Mansurow","C) Alty Garlyýew","D) Muhammet Söýünhanow","E) Ýazgeldi Seýidow"],k:0},{q:"Dünýäniň iň belent gerşi?",opts:["A) Elbrus","B) Ewerest","C) Kilimanjaro","D) Monblan","E) Aýrybaba"],k:1},{q:"«Titanik» (1997) filminiň režissýory?",opts:["A) Stiwen Spilberg","B) Jeýms Kemeron","C) Kristofer Nolan","D) Ridli Skott","E) Piter Jekson"],k:1}
+  ],
+  ru:[
+    {q:"В каком году основана Москва?",opts:["A) 1147 г.","B) 1240 г.","C) 1380 г.","D) 1480 г.","E) 1703 г."],k:0},{q:"Автор романа «Война и мир»?",opts:["A) Ф. Достоевский","B) Л. Толстой","C) А. Пушкин","D) А. Чехов","E) Н. Гоголь"],k:1},{q:"Режиссёр фильма «Иван Васильевич меняет профессию»?",opts:["A) Эльдар Рязанов","B) Леонид Гайдай","C) Георгий Данелия","D) Никита Михалков","E) Владимир Меньшов"],k:1},{q:"Кто первым в мире полетел в космос?",opts:["A) Алексей Леонов","B) Юрий Гагарин","C) Герман Титов","D) Нил Армстронг","E) Сергей Королёв"],k:1},{q:"В каком году состоялась Куликовская битва?",opts:["A) 1242 г.","B) 1380 г.","C) 1480 г.","D) 1612 г.","E) 1812 г."],k:1},{q:"Режиссёр фильма «Москва слезам не верит»?",opts:["A) Владимир Меньшов","B) Леонид Гайдай","C) Эльдар Рязанов","D) Андрей Тарковский","E) Сергей Бондарчук"],k:0},{q:"Сколько сур в Священном Коране?",opts:["A) 99","B) 110","C) 114","D) 120","E) 124"],k:2},{q:"Скорость света в вакууме?",opts:["A) 150 000 км/с","B) 200 000 км/с","C) 300 000 км/с","D) 400 000 км/с","E) 500 000 км/с"],k:2},{q:"Самая длинная река в мире?",opts:["A) Амазонка","B) Нил","C) Волга","D) Янцзы","E) Миссисипи"],k:1},{q:"Самый большой внутренний орган человека?",opts:["A) Сердце","B) Лёгкие","C) Печень","D) Почки","E) Желудок"],k:2},{q:"В каком году прошёл первый Чемпионат мира по футболу?",opts:["A) 1924","B) 1930","C) 1934","D) 1938","E) 1950"],k:1},{q:"1 лошадиная сила равна скольким Ваттам?",opts:["A) 550 Вт","B) 735.5 Вт","C) 850 Вт","D) 1000 Вт","E) 1200 Вт"],k:1},{q:"Сколько бит в 1 байте?",opts:["A) 2","B) 4","C) 8","D) 16","E) 32"],k:2},{q:"Автор романа «Преступление и наказание»?",opts:["A) Л. Толстой","B) Ф. Достоевский","C) И. Тургенев","D) М. Булгаков","E) М. Лермонтов"],k:1},{q:"Режиссёр фильма «Титаник» (1997)?",opts:["A) Стивен Спилберг","B) Джеймс Кэмерон","C) Кристофер Нолан","D) Ридли Скотт","E) Мартин Скорсезе"],k:1}
+  ],
+  en:[
+    {q:"In what year was the Magna Carta signed?",opts:["A) 1066","B) 1215","C) 1492","D) 1776","E) 1815"],k:1},{q:"Who wrote 'Romeo and Juliet'?",opts:["A) Charles Dickens","B) William Shakespeare","C) Mark Twain","D) Jane Austen","E) George Orwell"],k:1},{q:"Director of the movie 'Titanic' (1997)?",opts:["A) Steven Spielberg","B) James Cameron","C) Christopher Nolan","D) Ridley Scott","E) Martin Scorsese"],k:1},{q:"Who was the first human to walk on the Moon?",opts:["A) Buzz Aldrin","B) Neil Armstrong","C) Yuri Gagarin","D) Michael Collins","E) John Glenn"],k:1},{q:"Which ancient wonder was located in Egypt?",opts:["A) Hanging Gardens","B) Great Pyramid of Giza","C) Colossus of Rhodes","D) Temple of Artemis","E) Lighthouse of Pharos"],k:1},{q:"How many surahs are in the Holy Quran?",opts:["A) 99","B) 110","C) 114","D) 120","E) 124"],k:2},{q:"Speed of light in a vacuum?",opts:["A) 150,000 km/s","B) 200,000 km/s","C) 300,000 km/s","D) 400,000 km/s","E) 500,000 km/s"],k:2},{q:"Longest river in the world?",opts:["A) Amazon","B) Nile","C) Danube","D) Yangtze","E) Mississippi"],k:1},{q:"Largest internal organ in the human body?",opts:["A) Heart","B) Lungs","C) Liver","D) Kidneys","E) Stomach"],k:2},{q:"First FIFA World Cup was held in which year?",opts:["A) 1924","B) 1930","C) 1934","D) 1938","E) 1950"],k:1},{q:"1 horsepower equals how many Watts?",opts:["A) 550 W","B) 735.5 W","C) 850 W","D) 1000 W","E) 1200 W"],k:1},{q:"How many bits are in 1 byte?",opts:["A) 2","B) 4","C) 8","D) 16","E) 32"],k:2},{q:"Who directed 'Inception' (2010)?",opts:["A) Christopher Nolan","B) Quentin Tarantino","C) James Cameron","D) David Fincher","E) Ridley Scott"],k:0},{q:"Highest mountain peak on Earth?",opts:["A) K2","B) Mount Everest","C) Kilimanjaro","D) Mont Blanc","E) Denali"],k:1},{q:"Author of '1984' and 'Animal Farm'?",opts:["A) Aldous Huxley","B) George Orwell","C) Ray Bradbury","D) H.G. Wells","E) J.R.R. Tolkien"],k:1}
+  ]
+};
+  let currentLang=localStorage.getItem('ilmFanLang')||'uz_cyrl';
+let user=JSON.parse(localStorage.getItem('ilmFanUserV11'))||null;
+let timerInterval=null,msInterval=null,timeLeft=15,extraLeft=3,inExtra=false,currentQuestions=[],qIndex=0,questionStartTime=0,isQuestionActive=false;
+
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&isQuestionActive)penalizeExit();});
+window.addEventListener('blur',()=>{if(isQuestionActive)penalizeExit();});
+
+function penalizeExit(){
+  if(!isQuestionActive)return;
+  isQuestionActive=false;clearInterval(timerInterval);clearInterval(msInterval);
+  const t=dict[currentLang];
+  document.querySelectorAll('.opt-btn').forEach(b=>b.disabled=true);
+  user.todayCount++;user.totalMs+=18000;saveUser();
+  const fb=document.getElementById('feedbackBox');fb.className='feedback-overlay fb-err';fb.innerText=t.cheatMsg+" ("+user.score+" "+t.ball+")";fb.classList.remove('hidden');
+  setTimeout(()=>{qIndex++;loadQuestion();},1200);
+}
+
+function shareCode(code){
+  const appUrl=window.location.origin+window.location.pathname;
+  const msg="ILM FAN\n"+code+"\n"+appUrl;
+  if(navigator.share){navigator.share({title:"ILM FAN",text:msg});}
+  else{navigator.clipboard.writeText(msg);alert(msg);}
+}
+function shareRef(){shareCode(user.refCode);}
+function shareVipRef(){shareCode("VIP");}
+
+function getLangIdx(){return ({uz_cyrl:0,uz_latn:1,kk:2,tg:3,ky:4,tk:5,ru:6,en:7})[currentLang]||0;}
+
+function applyLang(){
+  const t=dict[currentLang];
+  if(!user)document.getElementById('locationSubtitle').innerText=t.sub;
+  document.getElementById('t_regTitle').innerText=t.regTitle;
+  document.getElementById('regName').placeholder=t.phName;
+  document.getElementById('regRefInput').placeholder=t.phRef;
+  document.getElementById('t_regBtn').innerText=t.regBtn;
+  document.getElementById('t_refTitle').innerText=t.refTitle;
+  document.getElementById('t_refBtn').innerText=t.refBtn;
+  document.getElementById('t_limLbl').innerText=t.limLbl;
+  document.getElementById('t_sec').innerText=t.sec;
+  document.getElementById('t_winTitle').innerText=t.winTitle;
+  document.getElementById('t_navGame').innerText=t.navGame;
+  document.getElementById('t_navWin').innerText=t.navWin;
+  document.getElementById('t_admTitle').innerText=t.admTitle;
+  document.getElementById('t_vipTitle').innerText=t.vipTitle;
+  document.getElementById('t_vipCntLbl').innerText=t.vipCntLbl;
+  document.getElementById('t_vipBtn').innerText=t.vipBtn;
+  document.getElementById('t_admBack').innerText=t.admBack;
+}
+
+function populateCountries(){
+  const li=getLangIdx(),c=document.getElementById('regCountry'),prev=c.value||'uz';
+  c.innerHTML=Object.keys(countriesData).map(k=>`<option value="${k}">${countriesData[k].name[li]}</option>`).join('');
+  c.value=prev;
+  onCountryChange();
+}
+
+function onCountryChange(){
+  const cKey=document.getElementById('regCountry').value||'uz',cObj=countriesData[cKey];
+  document.getElementById('phonePrefix').innerText=cObj.code;
+  const inp=document.getElementById('regPhone');
+  inp.maxLength=cObj.len;inp.placeholder=cObj.ph;
+  if(inp.value.length>cObj.len)inp.value=inp.value.slice(0,cObj.len);
+  populateRegions();
+}
+
+function populateRegions(){
+  const t=dict[currentLang],li=getLangIdx(),cKey=document.getElementById('regCountry').value||'uz',r=document.getElementById('regRegion'),prev=r.value;
+  r.innerHTML=`<option value="">${t.selReg}</option>`+countriesData[cKey].regions.map((x,i)=>`<option value="${i}">${x.n[li]}</option>`).join('');
+  if(prev!==""&&countriesData[cKey].regions[prev])r.value=prev;
+  populateDistricts();
+}
+
+function populateDistricts(){
+  const t=dict[currentLang],li=getLangIdx(),cKey=document.getElementById('regCountry').value||'uz',ri=document.getElementById('regRegion').value,d=document.getElementById('regDistrict'),prev=d.value;
+  d.innerHTML=`<option value="">${t.selDist}</option>`+(ri!==""&&countriesData[cKey].regions[ri]?countriesData[cKey].regions[ri].d.map((x,i)=>`<option value="${i}">${x[li]}</option>`).join(''):'');
+  if(prev!=="")d.value=prev;
+}
+
+function setLang(l,b){
+  currentLang=l;localStorage.setItem('ilmFanLang',l);
+  document.querySelectorAll('.lang-btn').forEach(x=>x.classList.remove('active'));
+  if(b)b.classList.add('active');
+  applyLang();populateCountries();updateUI();
+}
+function getTodayStr(){return new Date().toISOString().split('T')[0];}
+
+async function initApp(){
+  const m={'uz_cyrl':0,'uz_latn':1,'kk':2,'tg':3,'ky':4,'tk':5,'ru':6,'en':7};
+  document.querySelectorAll('.lang-btn').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.lang-btn')[m[currentLang]||0].classList.add('active');
+  applyLang();populateCountries();
+  if(user){
+    if(user.lastPlayDate!==getTodayStr()){user.todayCount=0;user.lastPlayDate=getTodayStr();saveUser();}
+    document.getElementById('screen-register').classList.add('hidden');
+    document.getElementById('bottomNav').classList.remove('hidden');
+    document.getElementById('userInfoBar').classList.remove('hidden');
+    updateUI();showScreen('home');await pullFromServer();syncToServer();
+  }
+}
+
+async function registerUser(){
+  const t=dict[currentLang],name=document.getElementById('regName').value.trim(),cKey=document.getElementById('regCountry').value||'uz',ph=document.getElementById('regPhone').value.trim(),ri=document.getElementById('regRegion').value,di=document.getElementById('regDistrict').value,refIn=document.getElementById('regRefInput').value.trim().toUpperCase();
+  if(!name||!ph||ri===""||di===""){alert(t.fillErr);return;}
+  if(!isValidPhone(cKey,ph)){alert(t.badPhone);return;}
+  const cObj=countriesData[cKey],fullPhone=cObj.code+ph;
+  const existing=await sbFetch("players?phone=eq."+encodeURIComponent(fullPhone)+"&select=*");
+  if(existing&&existing[0]){
+    const ex=existing[0];
+    user={name:ex.name,phone:ex.phone,countryKey:cKey,countryName:cObj.name[0],region:ex.region,district:ex.district,regIdx:Number(ri),distIdx:Number(di),score:ex.score||0,totalMs:ex.total_ms||0,todayCount:0,lastPlayDate:getTodayStr(),refBy:ex.ref_by,freeGames:ex.free_games||0,refCode:ex.ref_code};
+    saveUser();initApp();return;
+  }
+  const allUsers=await sbFetch("players?select=id");
+  const nextNum=(Array.isArray(allUsers)?allUsers.length:0)+1;
+  const myCode=makeLatinInitials(name)+String(nextNum).padStart(7,'0');
+  let validRef=null,startBonus=0;
+  if(refIn==="VIP"){validRef="VIP";startBonus=1;}
+  else if(refIn&&refIn!==myCode){
+    const inv=await sbFetch("players?ref_code=eq."+encodeURIComponent(refIn)+"&select=phone,free_games");
+    if(inv&&inv[0]){
+      validRef=refIn;
+      await sbFetch("players?phone=eq."+encodeURIComponent(inv[0].phone),"PATCH",{free_games:(inv[0].free_games||0)+1});
+    }
+  }
+  const regObj=cObj.regions[ri];
+  user={name,phone:fullPhone,countryKey:cKey,countryName:cObj.name[0],region:regObj.n[0],district:regObj.d[di][0],regIdx:Number(ri),distIdx:Number(di),score:0,totalMs:0,todayCount:0,lastPlayDate:getTodayStr(),refBy:validRef,freeGames:startBonus,refCode:myCode};
+  saveUser();initApp();
+}
+
+function saveUser(){localStorage.setItem('ilmFanUserV11',JSON.stringify(user));updateUI();syncToServer();}
+
+function updateUI(){
+  if(!user)return;
+  const t=dict[currentLang],li=getLangIdx(),bonusQ=(user.freeGames||0)*15,maxQ=15+bonusQ;
+  const cObj=countriesData[user.countryKey||'uz'];
+  const locText=(cObj&&cObj.regions[user.regIdx])?(cObj.name[li]+" • "+cObj.regions[user.regIdx].n[li]+", "+cObj.regions[user.regIdx].d[user.distIdx][li]):(user.region+", "+user.district);
+  document.getElementById('locationSubtitle').innerText=locText;
+  document.getElementById('headerFullName').innerText=user.name;
+  document.getElementById('headerScore').innerText=user.score+" "+t.ball;
+  document.getElementById('myRefCodeDisplay').innerText=user.refCode||"...";
+  document.getElementById('t_refDesc').innerHTML=t.refDesc.replace('{n}',`<b style="color:#4ade80">${bonusQ}</b>`);
+  document.getElementById('dailyLimitText').innerText=user.todayCount+" / "+maxQ;
+  if(user.todayCount>=maxQ){document.getElementById('playBtn').innerText=t.doneBtn;document.getElementById('playBtn').disabled=true;}
+  else{document.getElementById('playBtn').innerText=t.playBtn;document.getElementById('playBtn').disabled=false;}
+}
+
+function switchTab(tab,b){
+  isQuestionActive=false;clearInterval(timerInterval);clearInterval(msInterval);
+  document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');
+  if(tab==='winners')renderWinners();
+  if(tab==='home')pullFromServer();
+  showScreen(tab);
+}
+function showScreen(n){['register','home','quiz','winners','admin'].forEach(s=>document.getElementById('screen-'+s).classList.add('hidden'));document.getElementById('screen-'+n).classList.remove('hidden');}
+
+function shuffleArr(arr){
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+
+async function startQuiz(){
+  playTick();
+  const maxQ=15+((user.freeGames||0)*15);
+  if(user.todayCount>=maxQ)return;
+  const need=maxQ-user.todayCount,today=getTodayStr(),bank=qBank[currentLang]||qBank.uz_cyrl;
+  const usedRows=await sbFetch("used_questions?used_date=eq."+today+"&select=q_key");
+  const usedSet=new Set(Array.isArray(usedRows)?usedRows.map(x=>x.q_key):[]);
+  let avail=bank.map((q,idx)=>({q,key:currentLang+"_"+idx})).filter(x=>!usedSet.has(x.key));
+  if(avail.length<need)avail=bank.map((q,idx)=>({q,key:currentLang+"_"+idx}));
+  const picked=shuffleArr(avail).slice(0,need);
+  if(picked.length){
+    await sbFetch("used_questions?on_conflict=q_key","POST",picked.map(x=>({q_key:x.key,used_date:today})));
+  }
+  currentQuestions=picked.map(x=>x.q);
+  qIndex=0;showScreen('quiz');loadQuestion();
+}
+
+function loadQuestion(){
+  clearInterval(timerInterval);clearInterval(msInterval);isQuestionActive=false;
+  document.getElementById('feedbackBox').classList.add('hidden');
+  if(qIndex>=currentQuestions.length){showScreen('home');return;}
+  const qObj=currentQuestions[qIndex],maxQ=15+((user.freeGames||0)*15),t=dict[currentLang];
+  document.getElementById('qCounter').innerText=(user.todayCount+1)+" / "+maxQ;
+  document.getElementById('questionText').innerText=qObj.q;
+  const box=document.getElementById('optionsContainer');box.innerHTML='';
+  qObj.opts.forEach((o,i)=>{const b=document.createElement('button');b.className='opt-btn';b.innerText=o;b.onclick=()=>selectAnswer(i,b);box.appendChild(b);});
+  timeLeft=15;extraLeft=3;inExtra=false;
+  const tb=document.getElementById('timerBox');tb.classList.remove('timer-extra');
+  document.getElementById('timerSec').innerText=timeLeft;
+  document.getElementById('t_sec').innerText=t.sec;
+  questionStartTime=performance.now();isQuestionActive=true;
+  msInterval=setInterval(()=>{document.getElementById('msLiveDisplay').innerText=((performance.now()-questionStartTime)/1000).toFixed(3)+" s";},37);
+  timerInterval=setInterval(()=>{
+    if(!inExtra){
+      timeLeft--;
+      if(timeLeft>0){document.getElementById('timerSec').innerText=timeLeft;}
+      else{
+        inExtra=true;tb.classList.add('timer-extra');
+        document.getElementById('timerSec').innerText="+"+extraLeft;
+        document.getElementById('t_sec').innerText=t.extraSec;
+        playTick();
+      }
+    }else{
+      extraLeft--;
+      if(extraLeft>0){document.getElementById('timerSec').innerText="+"+extraLeft;playTick();}
+      else{handleTimeout();}
+    }
+  },1000);
+}
+
+function handleTimeout(){
+  isQuestionActive=false;clearInterval(timerInterval);clearInterval(msInterval);
+  const t=dict[currentLang];
+  document.querySelectorAll('.opt-btn').forEach(b=>b.disabled=true);
+  user.todayCount++;user.totalMs+=18000;saveUser();
+  const fb=document.getElementById('feedbackBox');fb.className='feedback-overlay fb-err';fb.innerText=t.timeMsg+" ("+user.score+" "+t.ball+")";fb.classList.remove('hidden');
+  setTimeout(()=>{qIndex++;loadQuestion();},1100);
+}
+
+function selectAnswer(i,b){
+  isQuestionActive=false;clearInterval(timerInterval);clearInterval(msInterval);
+  const t=dict[currentLang],ms=Math.round(performance.now()-questionStartTime),qObj=currentQuestions[qIndex],btns=document.querySelectorAll('.opt-btn');
+  btns.forEach(x=>x.disabled=true);user.todayCount++;
+  const fb=document.getElementById('feedbackBox');
+  if(i===qObj.k){
+    b.classList.add('correct');b.innerHTML+=' <span>✔</span>';user.score+=10;user.totalMs+=ms;saveUser();
+    fb.className='feedback-overlay fb-ok';fb.innerText=t.okMsg+" ("+user.score+" "+t.ball+")";
+  }else{
+    b.classList.add('wrong');b.innerHTML+=' <span>✖</span>';btns[qObj.k].classList.add('correct');
+    user.totalMs+=18000;saveUser();
+    fb.className='feedback-overlay fb-err';fb.innerText=t.errMsg+" ("+user.score+" "+t.ball+")";
+  }
+  fb.classList.remove('hidden');setTimeout(()=>{qIndex++;loadQuestion();},1100);
+}
+
+async function renderWinners(){
+  const t=dict[currentLang],l=document.getElementById('leaderboardList');l.innerHTML="...";
+  const d=await sbFetch("players?select=name,region,score,total_ms&order=score.desc,total_ms.asc&limit=30");
+  if(!d||!Array.isArray(d)||!d.length){l.innerHTML="...";return;}
+  const m=["🥇","🥈","🥉"];
+  l.innerHTML=d.map((p,i)=>`<div class="winner-row"><b>${m[i]||(i+1)+"."} ${p.name}</b> — <span style="color:#ffd700">${p.score} ${t.ball} (${((p.total_ms||0)/1000).toFixed(3)}s)</span><br><small style="color:#94a3b8">📍 ${p.region||''}</small></div>`).join('');
+}
+
+initApp();
+</script>
+</body>
+</html>
+  
